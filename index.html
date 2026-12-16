@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e4fa3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌎</text></svg>">
+<title>Futura English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#1e4fa3; --azul2:#2f6fdb; --azulc:#eaf1fd; --laranja:#f28c1b; --laranja2:#f9a03f; --laranjac:#fff2e3;
+  --verde:#1fa35c; --verdec:#e3f7ec; --vermelho:#e0453a; --vermelhoc:#fde8e6; --roxo:#7b4fd6; --rosa:#e5487f; --amarelo:#f6c21c; --ciano:#16a6b6;
+  --texto:#22304a; --cinza:#6b778c; --borda:#e3e8f0; --fundo:#f5f7fb; --branco:#fff; --sombra:0 4px 14px rgba(30,79,163,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Nunito',system-ui,Arial,sans-serif;color:var(--texto);background:var(--fundo);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--texto)}
+.oculto{display:none!important}
+
+/* topo */
+.topo{background:linear-gradient(90deg,var(--azul),var(--azul2));color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.marca{font-weight:900;font-size:22px;letter-spacing:.3px}
+.marca span{color:var(--laranja2)}
+.topo .esp{flex:1}
+.topo .quem{font-weight:700;font-size:14px;opacity:.95;text-align:right}
+.btn-topo{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:20px;padding:7px 14px;font-weight:700;font-size:14px}
+.btn-topo:hover{background:rgba(255,255,255,.28)}
+.estrelas-topo{background:var(--amarelo);color:#5a4300;border-radius:20px;padding:5px 12px;font-weight:900;font-size:15px;white-space:nowrap}
+
+@media (max-width:560px){.topo .quem{display:none}.marca{font-size:19px}.topo{padding:10px 12px;gap:8px}.btn-topo{padding:6px 10px}}
+.pagina{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+
+/* botões */
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:800;background:var(--azul);color:#fff;transition:transform .08s,filter .15s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.laranja{background:var(--laranja)}
+.btn.verde{background:var(--verde)}
+.btn.vermelho{background:var(--vermelho)}
+.btn.claro{background:var(--azulc);color:var(--azul)}
+.btn.branco{background:#fff;color:var(--azul);border:2px solid var(--borda)}
+.btn.peq{padding:7px 12px;font-size:14px;border-radius:10px}
+.btn.grande{padding:15px 26px;font-size:18px;border-radius:16px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+
+/* login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#1e4fa3 0%,#2f6fdb 55%,#f28c1b 140%)}
+.login-card{background:#fff;border-radius:24px;padding:30px 28px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}
+.login-card .marca{color:var(--azul);font-size:34px}
+.login-card .sub{color:var(--cinza);margin:2px 0 22px;font-weight:600}
+.bolhas{display:flex;justify-content:center;gap:8px;margin-bottom:12px;font-size:30px}
+.abas-login{display:flex;background:var(--fundo);border-radius:14px;padding:4px;margin-bottom:18px}
+.abas-login button{flex:1;border:0;background:transparent;padding:10px;border-radius:11px;font-weight:800;color:var(--cinza)}
+.abas-login button.ativa{background:#fff;color:var(--azul);box-shadow:var(--sombra)}
+.campo{text-align:left;margin-bottom:12px}
+.campo label{display:block;font-weight:700;font-size:14px;margin-bottom:5px;color:var(--cinza)}
+.campo input,.campo select,.campo textarea{width:100%;padding:11px 13px;border:2px solid var(--borda);border-radius:12px;background:#fff;outline:none}
+.campo input[type=checkbox]{width:auto;padding:0;margin:0}
+.campo label input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:6px}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--azul2)}
+.campo textarea{min-height:180px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.5}
+.erro-msg{background:var(--vermelhoc);color:var(--vermelho);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;margin-bottom:12px}
+
+/* aluno */
+.saudacao{display:flex;align-items:center;gap:16px;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--sombra);margin-bottom:18px}
+.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--laranja),var(--rosa));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;flex-shrink:0}
+.saudacao h2{margin:0;font-size:22px}
+.saudacao p{margin:2px 0 0;color:var(--cinza);font-weight:600}
+.semana{background:#fff;border-radius:20px;box-shadow:var(--sombra);margin-bottom:18px;overflow:hidden}
+.semana-cab{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--borda)}
+.semana-cab h3{margin:0;font-size:19px;flex:1;min-width:180px}
+.etiqueta{border-radius:20px;padding:4px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+.et-azul{background:var(--azulc);color:var(--azul)}
+.et-verde{background:var(--verdec);color:var(--verde)}
+.et-vermelho{background:var(--vermelhoc);color:var(--vermelho)}
+.et-laranja{background:var(--laranjac);color:#b45f00}
+.barra{height:12px;background:var(--fundo);border-radius:10px;overflow:hidden;flex-basis:100%}
+.barra>div{height:100%;background:linear-gradient(90deg,var(--laranja),var(--amarelo));border-radius:10px;transition:width .5s}
+.barra.ok>div{background:linear-gradient(90deg,var(--verde),#4fd18b)}
+.grade-ativ{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:16px 20px 20px}
+.card-ativ{border:2px solid var(--borda);border-radius:16px;padding:14px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:8px;transition:transform .1s,box-shadow .15s}
+.card-ativ:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
+.card-ativ .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.card-ativ .tt{font-weight:800;font-size:16px}
+.card-ativ .tp{font-size:13px;color:var(--cinza);font-weight:700}
+.card-ativ .st{font-size:14px;font-weight:800;margin-top:auto}
+.card-ativ.feita{border-color:#bfe9d2;background:#fbfffd}
+.est{color:var(--amarelo);letter-spacing:1px;font-size:17px}
+.est .off{color:#dde2ea}
+.vazio{text-align:center;padding:40px 20px;color:var(--cinza);background:#fff;border-radius:20px;box-shadow:var(--sombra)}
+.vazio .em{font-size:50px}
+
+/* player */
+.player{max-width:720px;margin:0 auto}
+.player-cab{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.player-cab h2{margin:0;font-size:21px;flex:1}
+.instrucao{background:var(--laranjac);border-left:5px solid var(--laranja);border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+.progresso-ativ{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:800;color:var(--cinza);font-size:14px}
+.progresso-ativ .barra{flex:1}
+.palco{background:#fff;border-radius:22px;box-shadow:var(--sombra);padding:24px 20px;min-height:260px}
+.pergunta{font-size:24px;font-weight:800;text-align:center;margin:6px 0 20px}
+.opcoes{display:grid;gap:10px}
+.opcao{border:3px solid var(--borda);background:#fff;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:700;text-align:left;transition:all .12s}
+.opcao:hover:not(:disabled){border-color:var(--azul2);background:var(--azulc)}
+.opcao.certa{border-color:var(--verde);background:var(--verdec);color:#11703d}
+.opcao.errada{border-color:var(--vermelho);background:var(--vermelhoc);color:#a3261e}
+.opcao:disabled{cursor:default}
+.feedback{margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:800;text-align:center}
+.feedback.ok{background:var(--verdec);color:#11703d}
+.feedback.nao{background:var(--vermelhoc);color:#a3261e}
+.acoes{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.alto-falante{width:96px;height:96px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ciano),var(--azul2));color:#fff;font-size:42px;box-shadow:0 8px 18px rgba(22,166,182,.35);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.alto-falante:active{transform:scale(.95)}
+.linha-audio{display:flex;justify-content:center;align-items:center;gap:14px;margin:4px 0 18px}
+.btn-lento{border:2px solid var(--borda);background:#fff;border-radius:30px;padding:9px 14px;font-weight:800;color:var(--azul)}
+.resp-input{width:100%;padding:14px 16px;font-size:20px;border:3px solid var(--borda);border-radius:14px;outline:none;text-align:center;font-weight:700}
+.resp-input:focus{border-color:var(--azul2)}
+.resp-input.certa{border-color:var(--verde);background:var(--verdec)}
+.resp-input.errada{border-color:var(--vermelho);background:var(--vermelhoc)}
+.frase-lacuna{font-size:22px;font-weight:700;text-align:center;line-height:2.1}
+.frase-lacuna input{width:150px;padding:4px 8px;font-size:20px;border:0;border-bottom:3px solid var(--azul2);text-align:center;font-weight:800;outline:none;background:var(--azulc);border-radius:6px 6px 0 0}
+.frase-lacuna input.certa{border-color:var(--verde);background:var(--verdec)}
+.frase-lacuna input.errada{border-color:var(--vermelho);background:var(--vermelhoc)}
+.dica{text-align:center;color:var(--cinza);font-weight:700;font-size:14px;margin-top:8px}
+.traducao{text-align:center;color:var(--cinza);font-weight:700;margin-top:-10px;margin-bottom:14px}
+
+/* fichas (ordenar / embaralhar / ligar) */
+.area-resposta{min-height:64px;border:3px dashed #c9d5ea;border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#fafcff;margin-bottom:14px}
+.area-resposta.certa{border-color:var(--verde);background:var(--verdec);border-style:solid}
+.area-resposta.errada{border-color:var(--vermelho);background:var(--vermelhoc);border-style:solid}
+.banco{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:50px}
+.ficha{border:0;border-radius:12px;padding:10px 15px;font-size:18px;font-weight:800;background:var(--azul);color:#fff;box-shadow:0 3px 0 #133a7c;user-select:none;touch-action:manipulation}
+.ficha.letra{min-width:46px;font-size:22px;text-transform:uppercase}
+.ficha.lar{background:var(--laranja);box-shadow:0 3px 0 #b8650c}
+.ficha.sel{outline:4px solid var(--amarelo)}
+.ficha:active{transform:translateY(2px);box-shadow:none}
+.ligar{display:grid;gap:10px}
+.ligar-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.ligar-esq{background:var(--azulc);color:var(--azul);border-radius:12px;padding:12px;font-weight:800;font-size:17px;text-align:center}
+.alvo{min-height:50px;border:3px dashed #c9d5ea;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fafcff}
+.alvo.pronto{border-color:var(--amarelo);background:#fffbe8}
+.alvo.certa{border:3px solid var(--verde);background:var(--verdec)}
+.alvo.errada{border:3px solid var(--vermelho);background:var(--vermelhoc)}
+.banco-ligar{margin-top:16px;padding-top:14px;border-top:2px solid var(--borda)}
+
+/* memória */
+.memoria{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:520px){.memoria{grid-template-columns:repeat(3,1fr)}}
+.carta{aspect-ratio:1/1;border:0;border-radius:14px;background:linear-gradient(135deg,var(--roxo),var(--azul2));color:transparent;font-weight:800;font-size:15px;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 0 #3f2d8a;position:relative;word-break:break-word}
+.carta::after{content:"?";color:rgba(255,255,255,.85);font-size:34px;font-weight:900;position:absolute}
+.carta.virada,.carta.par{background:#fff;color:var(--texto);box-shadow:0 0 0 3px var(--borda) inset}
+.carta.virada::after,.carta.par::after{content:""}
+.carta.par{background:var(--verdec);box-shadow:0 0 0 3px var(--verde) inset;color:#11703d}
+.info-jogo{display:flex;justify-content:space-between;font-weight:800;color:var(--cinza);margin-bottom:12px}
+
+/* forca */
+.forca-palavra{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.forca-palavra span{width:34px;height:44px;border-bottom:4px solid var(--azul);font-size:26px;font-weight:900;display:flex;align-items:flex-end;justify-content:center;text-transform:uppercase}
+.teclado{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tecla{width:40px;height:44px;border:0;border-radius:10px;background:var(--azulc);color:var(--azul);font-weight:900;font-size:18px}
+.tecla.ok{background:var(--verde);color:#fff}
+.tecla.nao{background:#d8dde6;color:#98a2b3}
+.vidas{text-align:center;font-size:24px;margin-bottom:6px;letter-spacing:2px}
+
+/* vídeo */
+.video-box{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#000}
+.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* microfone */
+.mic{width:100px;height:100px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--rosa),var(--laranja));color:#fff;font-size:44px;box-shadow:0 8px 18px rgba(229,72,127,.35);display:flex;align-items:center;justify-content:center}
+.mic.ouvindo{animation:pulsar 1s infinite}
+@keyframes pulsar{0%{box-shadow:0 0 0 0 rgba(229,72,127,.6)}100%{box-shadow:0 0 0 22px rgba(229,72,127,0)}}
+.ouvido{text-align:center;font-weight:700;color:var(--cinza);min-height:24px;margin-top:10px}
+
+/* resultado */
+.resultado{text-align:center;padding:16px 6px}
+.resultado .grande-em{font-size:70px}
+.resultado h2{font-size:28px;margin:6px 0}
+.resultado .nota{font-size:52px;font-weight:900;color:var(--azul)}
+.resultado .est{font-size:40px}
+
+
+/* caça-palavras */
+.caca{display:grid;gap:3px;max-width:520px;margin:0 auto}
+.cc{aspect-ratio:1/1;border:0;border-radius:7px;background:var(--azulc);color:var(--azul);font-weight:900;font-size:clamp(12px,3.4vw,19px);padding:0}
+.cc.ini{background:var(--amarelo);color:#5a4300}
+.cc.achou{background:var(--verde);color:#fff}
+.lista-caca{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.lista-caca span{background:var(--fundo);border-radius:20px;padding:5px 12px;font-weight:800;font-size:14px;color:var(--cinza)}
+.lista-caca span.ok{background:var(--verdec);color:var(--verde);text-decoration:line-through}
+/* balões */
+.ceu{position:relative;height:330px;background:linear-gradient(#dff0ff,#f7fbff);border-radius:18px;overflow:hidden}
+.balao{position:absolute;bottom:-120px;width:22%;min-height:86px;border:0;border-radius:50% 50% 48% 48%;color:#fff;font-weight:900;font-size:clamp(12px,3.2vw,17px);padding:8px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12);animation:subir 9.5s linear forwards}
+.balao::after{content:"";position:absolute;left:50%;bottom:-26px;width:2px;height:26px;background:#9aa7bd}
+.balao.estourou{animation:pop .35s forwards}
+.balao.errado{opacity:.35}
+.balao.certo{outline:5px solid var(--verde)}
+@keyframes subir{to{bottom:115%}}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+/* relâmpago */
+.relogio{height:10px;background:var(--fundo);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.relogio>div{height:100%;width:100%;background:linear-gradient(90deg,var(--vermelho),var(--amarelo));transition:width 1s linear}
+.opcoes.rq{grid-template-columns:1fr 1fr}
+@media (max-width:520px){.opcoes.rq{grid-template-columns:1fr}}
+
+/* novos exercícios */
+.texto-leitura{font-size:22px;font-weight:700;line-height:1.7;text-align:center;background:var(--azulc);border-radius:16px;padding:16px;margin:4px 0 12px}
+.pal-ok{color:var(--verde)} .pal-erro{color:var(--vermelho);text-decoration:underline wavy}
+.chat{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+.bolha{max-width:80%;padding:10px 14px;border-radius:16px;font-weight:700;font-size:17px;line-height:1.35}
+.bolha.sis{align-self:flex-start;background:var(--azulc);color:var(--azul);border-bottom-left-radius:4px}
+.bolha.sis .quem{margin-right:6px}
+.bolha.eu{align-self:flex-end;background:#fff;border:2px solid var(--borda);border-bottom-right-radius:4px}
+.bolha.eu.certa{border-color:var(--verde);background:var(--verdec)}
+.bolha.eu.errada{border-color:var(--vermelho);background:var(--vermelhoc)}
+.bolha.exemplo{background:var(--laranjac);color:#8a4a00}
+.linha-digitar{display:flex;gap:8px;margin-top:8px}
+.linha-digitar .resp-input{font-size:16px;padding:10px;text-align:left}
+/* relatórios */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:16px;box-shadow:var(--sombra);padding:14px;text-align:center}
+.kpi .v{font-size:26px;font-weight:900;color:var(--azul)} .kpi .r{font-size:13px;color:var(--cinza);font-weight:700}
+.barras .linha{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-weight:700;font-size:14px}
+.barras .trilho{height:14px;background:var(--fundo);border-radius:8px;overflow:hidden}
+.barras .trilho>div{height:100%;border-radius:8px}
+.colunas{display:flex;align-items:flex-end;gap:8px;height:170px;padding:10px 4px 0;border-bottom:2px solid var(--borda);overflow-x:auto}
+.colunas .col{flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.colunas .col .b{width:70%;border-radius:8px 8px 0 0;background:linear-gradient(var(--laranja2),var(--laranja))}
+.colunas .col small{font-size:11px;color:var(--cinza);font-weight:700;text-align:center;margin-top:4px;white-space:nowrap}
+.colunas .col .n{font-size:12px;font-weight:900}
+.selos{display:flex;flex-wrap:wrap;gap:8px}
+.selo{background:linear-gradient(135deg,#fff7d6,#ffe9b8);border-radius:20px;padding:6px 12px;font-weight:800;font-size:14px}
+.tag-rev{background:#f0eafc;color:var(--roxo);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:4px}
+.subabas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.subabas button{border:2px solid var(--borda);background:#fff;border-radius:20px;padding:7px 14px;font-weight:800;color:var(--cinza)}
+.subabas button.ativa{background:var(--laranja);border-color:var(--laranja);color:#fff}
+.tabela th.ord{cursor:pointer}
+.modelo-card{border:2px solid var(--borda);border-radius:16px;padding:14px;margin-bottom:12px}
+.modelo-card h4{margin:0 0 8px;font-size:17px}
+/* professor */
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;background:#fff;padding:6px;border-radius:16px;box-shadow:var(--sombra)}
+.abas button{border:0;background:transparent;border-radius:11px;padding:10px 14px;font-weight:800;color:var(--cinza)}
+.abas button.ativa{background:var(--azul);color:#fff}
+.caixa{background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:18px;margin-bottom:16px}
+.caixa h3{margin:0 0 12px;font-size:19px}
+.linha-ferr{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.linha-ferr .campo{margin:0;min-width:160px;flex:1}
+.tabela{width:100%;border-collapse:collapse;font-size:15px}
+.tabela th{text-align:left;color:var(--cinza);font-size:13px;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;border-bottom:2px solid var(--borda)}
+.tabela td{padding:10px;border-bottom:1px solid var(--borda);vertical-align:middle}
+.tabela tr:hover td{background:#fafcff}
+.tab-scroll{overflow-x:auto}
+.mini-barra{width:120px;height:9px;background:var(--fundo);border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.mini-barra>div{height:100%;background:var(--laranja)}
+.mini-barra.ok>div{background:var(--verde)}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:640px){.grade2{grid-template-columns:1fr}}
+.lista-check{max-height:320px;overflow:auto;border:2px solid var(--borda);border-radius:12px;padding:8px 12px}
+.lista-check label{display:flex;gap:8px;align-items:center;padding:5px 0;font-weight:600;cursor:pointer}
+.lista-check .grupo{font-weight:900;color:var(--azul);margin-top:8px;font-size:14px}
+.ajuda{background:var(--azulc);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.ajuda code{background:#fff;padding:1px 6px;border-radius:5px;font-size:13px}
+.ajuda pre{background:#fff;padding:8px 10px;border-radius:8px;white-space:pre-wrap;font-size:13px;margin:6px 0 0}
+.detalhe-itens{font-size:14px;color:var(--cinza)}
+.detalhe-itens span{display:inline-block;margin:2px 8px 2px 0}
+.card-lista{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--borda)}
+.card-lista .ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-lista .tx{flex:1;min-width:0}
+.card-lista .tx b{display:block}
+.card-lista .tx small{color:var(--cinza);font-weight:700}
+
+/* modal */
+.modal-fundo{position:fixed;inset:0;background:rgba(18,30,55,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:760px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal-cab{display:flex;align-items:center;margin-bottom:12px}
+.modal-cab h3{margin:0;flex:1;font-size:20px}
+.fechar{border:0;background:var(--fundo);width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:900;color:var(--cinza)}
+
+.carregando{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:60;display:flex;align-items:center;justify-content:center}
+.giro{width:52px;height:52px;border:6px solid var(--azulc);border-top-color:var(--laranja);border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--texto);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;z-index:70;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:90%}
+.confete{position:fixed;top:-20px;width:10px;height:14px;z-index:80;pointer-events:none;animation:cair linear forwards}
+@keyframes cair{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="carregando" class="carregando oculto"><div class="giro"></div></div>
+
+<script>window.FUTURA_API = "https://script.google.com/macros/s/AKfycbwXR8LACbKb8RyVmPAu_ofsB8eGBa-BdPb3xTjAc-DqYAJDAPPPE_3H7_Oju1R3NWdF/exec";</script>
+<script>
+/* ======================= CONEXÃO ======================= */
+var API_URL = window.FUTURA_API || '';
+var S = { token: null, tipo: null, nome: '' };
+var PROF = null;
+
+function call(acao, dados, silencioso) {
+  if (!silencioso) carregando(true);
+  return new Promise(function (ok, falha) {
+    function fim(r) {
+      if (!silencioso) carregando(false);
+      if (!r) return falha(new Error('Sem resposta do servidor.'));
+      if (!r.ok) {
+        if (r.erro === 'SESSAO') { aviso(r.msg); sair(true); return falha(new Error(r.msg)); }
+        return falha(new Error(r.erro));
+      }
+      ok(r.dados);
+    }
+    function erro(e) { if (!silencioso) carregando(false); falha(e); }
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(fim).withFailureHandler(erro).api(acao, dados || {}, S.token);
+    } else if (API_URL) {
+      fetch(API_URL, { method: 'POST', body: JSON.stringify({ acao: acao, dados: dados || {}, token: S.token }) })
+        .then(function (r) { return r.json(); }).then(fim).catch(erro);
+    } else {
+      erro(new Error('Servidor não configurado.'));
+    }
+  });
+}
+
+function guardarSessao() { try { localStorage.setItem('futuraEnglish', JSON.stringify(S)); } catch (e) {} }
+function lerSessaoLocal() { try { var v = JSON.parse(localStorage.getItem('futuraEnglish') || 'null'); if (v && v.token) S = v; } catch (e) {} }
+
+/* ======================= UTILIDADES ======================= */
+function $(sel, el) { return (el || document).querySelector(sel); }
+function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+function esc(t) { return String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function carregando(v) { $('#carregando').classList.toggle('oculto', !v); }
+function aviso(msg) {
+  var a = document.createElement('div'); a.className = 'aviso'; a.textContent = msg; document.body.appendChild(a);
+  setTimeout(function () { a.remove(); }, 3500);
+}
+function falhou(e) { aviso('⚠️ ' + (e && e.message || e)); }
+function embaralhar(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function dataBR(iso) { if (!iso) return ''; var d = new Date(iso); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+function dataInput(iso) { if (!iso) return ''; var d = new Date(iso); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function estrelasHtml(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '★' : '<span class="off">★</span>'; return '<span class="est">' + s + '</span>'; }
+function estrelasDe(nota) { return nota >= 90 ? 3 : nota >= 70 ? 2 : nota >= 40 ? 1 : 0; }
+function confete() {
+  var cores = ['#f28c1b', '#1e4fa3', '#1fa35c', '#e5487f', '#f6c21c', '#7b4fd6', '#16a6b6'];
+  for (var i = 0; i < 70; i++) {
+    var c = document.createElement('div'); c.className = 'confete';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cores[i % cores.length];
+    c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; c.style.animationDelay = (Math.random() * .5) + 's';
+    document.body.appendChild(c); setTimeout(function (el) { el.remove(); }.bind(null, c), 4200);
+  }
+}
+
+var TIPOS_INFO = {
+  escolha: { nome: 'Múltipla escolha', ic: '✅', cor: '#e3f7ec' },
+  vf: { nome: 'Verdadeiro ou falso', ic: '⚖️', cor: '#eaf1fd' },
+  digitar: { nome: 'Digitar', ic: '⌨️', cor: '#fff2e3' },
+  ouvir: { nome: 'Ouvir', ic: '🎧', cor: '#e1f6f8' },
+  ditado: { nome: 'Ditado', ic: '📝', cor: '#f0eafc' },
+  falar: { nome: 'Falar', ic: '🎤', cor: '#fde8f0' },
+  ordenar: { nome: 'Montar frases', ic: '🧩', cor: '#fff7d6' },
+  ligar: { nome: 'Arrastar e ligar', ic: '🔗', cor: '#eaf1fd' },
+  video: { nome: 'Vídeo', ic: '🎬', cor: '#fde8e6' },
+  memoria: { nome: 'Jogo da memória', ic: '🃏', cor: '#f0eafc' },
+  forca: { nome: 'Forca', ic: '🔤', cor: '#e3f7ec' },
+  embaralhar: { nome: 'Letras embaralhadas', ic: '🔀', cor: '#fff2e3' },
+  caca: { nome: 'Caça-palavras', ic: '🔍', cor: '#e1f6f8' },
+  baloes: { nome: 'Estoura balões', ic: '🎈', cor: '#fde8f0' },
+  relampago: { nome: 'Quiz relâmpago', ic: '⚡', cor: '#fff7d6' },
+  compreensao: { nome: 'Ouvir e entender', ic: '📻', cor: '#e1f6f8' },
+  leitura: { nome: 'Leitura em voz alta', ic: '📖', cor: '#e3f7ec' },
+  dialogo: { nome: 'Diálogo falado', ic: '💬', cor: '#f0eafc' }
+};
+function infoTipo(t) { return TIPOS_INFO[t] || { nome: t, ic: '📘', cor: '#eee' }; }
+
+/* comparação de respostas */
+var CONTR = { "i'm": 'i am', "you're": 'you are', "he's": 'he is', "she's": 'she is', "it's": 'it is', "we're": 'we are', "they're": 'they are',
+  "isn't": 'is not', "aren't": 'are not', "what's": 'what is', "how's": 'how is', "where's": 'where is', "who's": 'who is', "that's": 'that is',
+  "don't": 'do not', "doesn't": 'does not', "can't": 'can not', "cannot": 'can not', "i'll": 'i will', "let's": 'let us', "'m": 'am', "'s": 'is', "'re": 'are',
+  im: 'i am', youre: 'you are', isnt: 'is not', arent: 'are not', whats: 'what is', hows: 'how is', wheres: 'where is', dont: 'do not', doesnt: 'does not', cant: 'can not' };
+var UNID = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+var DEZ = ['', '', 'twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+var ORD = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+function numExtenso(n) {
+  if (n < 20) return UNID[n];
+  if (n < 100) return DEZ[Math.floor(n / 10)] + (n % 10 ? ' ' + UNID[n % 10] : '');
+  if (n < 1000) return UNID[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + numExtenso(n % 100) : '');
+  return String(n);
+}
+function ordExtenso(n) {
+  var w = numExtenso(n).split(' '), u = w.pop();
+  u = ORD[u] || (/y$/.test(u) ? u.replace(/y$/, 'ieth') : u + 'th');
+  return w.concat([u]).join(' ');
+}
+function palavraNumero(w) {
+  var m = w.match(/^(\d{1,3})(st|nd|rd|th)$/); if (m) return ordExtenso(+m[1]);
+  if (/^\d{1,3}$/.test(w)) return numExtenso(+w);
+  if (/^\d{4,}$/.test(w)) return w.split('').map(function (d) { return UNID[+d]; }).join(' ');
+  return w;
+}
+function normalizar(t) {
+  t = String(t || '').toLowerCase().replace(/[’‘´`]/g, "'").replace(/[“”]/g, '"');
+  t = t.replace(/[.,!?;:"()\-]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.split(' ').map(function (w) { return CONTR[w] || w; }).join(' ').replace(/'/g, '');
+  return t.split(' ').map(palavraNumero).join(' ').replace(/\boh\b/g, 'zero').replace(/\bmr\b/g, 'mister').replace(/\bmrs\b/g, 'misses').replace(/\bms\b/g, 'miss');
+}
+function confere(resposta, esperadas) {
+  var r = normalizar(resposta);
+  return esperadas.some(function (e) { return normalizar(e) === r; });
+}
+function similaridade(a, b) {
+  var wa = normalizar(a).split(' ').filter(String), wb = normalizar(b).split(' ').filter(String);
+  if (!wb.length) return 0;
+  var usadas = {}, acertos = 0;
+  wb.forEach(function (w) { for (var i = 0; i < wa.length; i++) { if (!usadas[i] && wa[i] === w) { usadas[i] = 1; acertos++; return; } } });
+  return acertos / Math.max(wb.length, wa.length);
+}
+
+/* ======================= VOZ ======================= */
+var VOZ = null, VOZES_EN = [];
+var VOZ_CFG = { nome: '', vel: 0.85 };
+try { var _vc = JSON.parse(localStorage.getItem('futuraVoz') || 'null'); if (_vc) VOZ_CFG = _vc; } catch (e) {}
+function notaVoz(v) {
+  var n = v.name, p = 0;
+  if (/natural|neural|online/i.test(n)) p += 50;
+  if (/Google US English/i.test(n)) p += 45;
+  if (/Samantha|Aria|Jenny|Ava|Allison|Guy|Christopher|Michelle/i.test(n)) p += 40;
+  if (/Google UK English Female/i.test(n)) p += 30;
+  if (/en[-_]US/i.test(v.lang)) p += 20; else if (/en[-_]GB/i.test(v.lang)) p += 12;
+  if (/Zira|David|Mark/i.test(n)) p += 5;
+  if (v.localService === false) p += 3;
+  return p;
+}
+function escolherVoz() {
+  if (!window.speechSynthesis) return;
+  VOZES_EN = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); }).sort(function (a, b) { return notaVoz(b) - notaVoz(a); });
+  VOZ = VOZES_EN.filter(function (v) { return v.name === VOZ_CFG.nome; })[0] || VOZES_EN[0] || null;
+}
+if (window.speechSynthesis) { escolherVoz(); speechSynthesis.onvoiceschanged = escolherVoz; }
+/* deixa o texto mais fácil de pronunciar */
+function textoFala(t) {
+  return String(t).replace(/_{2,}/g, ' blank ').replace(/@/g, ' at ').replace(/\bP\.E\./g, 'P. E.').replace(/\bIM\b/g, 'I. M.')
+    .replace(/\be-mail\b/gi, 'email').replace(/(\d)-(\d)/g, '$1 $2').replace(/\s+/g, ' ').trim();
+}
+function falar(texto, lento, aoTerminar) {
+  if (!window.speechSynthesis) { aviso('Seu navegador não tem voz. Use o Google Chrome.'); return; }
+  if (!VOZ) escolherVoz();
+  speechSynthesis.cancel();
+  // frases longas são faladas em partes (alguns navegadores cortam áudios longos)
+  var partes = textoFala(texto).match(/[^.!?]+[.!?]*/g) || [texto];
+  var juntas = [], atual = '';
+  partes.forEach(function (p) { if ((atual + p).length > 180) { if (atual) juntas.push(atual); atual = p; } else atual += p; });
+  if (atual) juntas.push(atual);
+  juntas.forEach(function (tr, k) {
+    var u = new SpeechSynthesisUtterance(tr.trim());
+    u.lang = VOZ ? VOZ.lang : 'en-US'; if (VOZ) u.voice = VOZ;
+    u.rate = lento ? Math.max(0.5, VOZ_CFG.vel - 0.3) : VOZ_CFG.vel;
+    if (k === juntas.length - 1 && aoTerminar) u.onend = aoTerminar;
+    speechSynthesis.speak(u);
+  });
+}
+function configVoz() {
+  escolherVoz();
+  var ops = VOZES_EN.map(function (v) { return '<option value="' + esc(v.name) + '"' + (VOZ && v.name === VOZ.name ? ' selected' : '') + '>' + esc(v.name) + ' (' + esc(v.lang) + ')</option>'; }).join('');
+  modal('🔊 Som e voz',
+    '<div class="campo"><label><input type="checkbox" id="cvSom"' + (SOM_LIGADO ? ' checked' : '') + '> Sons de acerto e erro</label></div>' +
+    (VOZES_EN.length ? '<div class="campo"><label>Voz em inglês (as primeiras da lista costumam ser mais claras)</label><select id="cvVoz">' + ops + '</select></div>' : '<div class="erro-msg">Este aparelho não tem vozes em inglês instaladas. No celular, instale a voz em inglês nas configurações de "Texto para fala".</div>') +
+    '<div class="campo"><label>Velocidade da voz: <b id="cvVelTx"></b></label><input type="range" id="cvVel" min="0.6" max="1.1" step="0.05" value="' + VOZ_CFG.vel + '" style="width:100%"></div>' +
+    '<div class="acoes"><button class="btn claro" id="cvTeste">▶ Testar voz</button><button class="btn laranja" id="cvOk">Salvar</button></div>');
+  function tx() { var v = +$('#cvVel').value; $('#cvVelTx').textContent = v < 0.75 ? 'devagar' : v < 0.95 ? 'normal' : 'rápida'; }
+  $('#cvVel').oninput = tx; tx();
+  function aplicar() { VOZ_CFG.vel = +$('#cvVel').value; if ($('#cvVoz')) VOZ_CFG.nome = $('#cvVoz').value; escolherVoz(); }
+  $('#cvTeste').onclick = function () { aplicar(); falar('Hello! Nice to meet you. Where are you from? I am from Brazil.'); };
+  $('#cvOk').onclick = function () {
+    aplicar(); try { localStorage.setItem('futuraVoz', JSON.stringify(VOZ_CFG)); } catch (e) {}
+    if ($('#cvSom').checked !== SOM_LIGADO) alternarSom();
+    fecharModal(); aviso('Preferências salvas!');
+  };
+}
+
+/* ======================= SONS ======================= */
+var SOM_LIGADO = true;
+try { SOM_LIGADO = localStorage.getItem('futuraSom') !== 'off'; } catch (e) {}
+var AC = null;
+function audio() {
+  if (!SOM_LIGADO) return null;
+  var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  if (!AC) AC = new C();
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function nota(ac, freq, ini, dur, tipo, vol, freqFim) {
+  var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + ini;
+  o.type = tipo || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (freqFim) o.frequency.exponentialRampToValueAtTime(freqFim, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  return o;
+}
+/* acerto: “plim-plim!” alegre subindo */
+function somAcerto() {
+  var ac = audio(); if (!ac) return;
+  nota(ac, 784, 0, 0.16, 'triangle', 0.3);      // G5
+  nota(ac, 1047, 0.09, 0.18, 'triangle', 0.3);  // C6
+  nota(ac, 1319, 0.18, 0.32, 'triangle', 0.28); // E6
+  nota(ac, 2637, 0.2, 0.25, 'sine', 0.06);      // brilho
+}
+/* erro: “boing” de desenho animado, engraçado e leve */
+function somErro() {
+  var ac = audio(); if (!ac) return;
+  var o = nota(ac, 520, 0, 0.45, 'sine', 0.3, 140);
+  var lfo = ac.createOscillator(), lg = ac.createGain();
+  lfo.frequency.value = 18; lg.gain.value = 35; lfo.connect(lg); lg.connect(o.frequency);
+  lfo.start(ac.currentTime); lfo.stop(ac.currentTime + 0.5);
+  nota(ac, 330, 0.42, 0.12, 'triangle', 0.15, 360); // “plop” final
+}
+/* errinho leve (letra errada na forca, cartas diferentes na memória) */
+function somLeve() { var ac = audio(); if (!ac) return; nota(ac, 300, 0, 0.14, 'sine', 0.18, 220); }
+/* vitória: fanfarra no final da atividade */
+function somVitoria() {
+  var ac = audio(); if (!ac) return;
+  [523, 659, 784].forEach(function (f, k) { nota(ac, f, k * 0.12, 0.16, 'triangle', 0.25); });
+  [523, 659, 784, 1047].forEach(function (f) { nota(ac, f, 0.4, 0.8, 'triangle', 0.15); });
+  nota(ac, 2093, 0.45, 0.5, 'sine', 0.05);
+}
+/* final sem estrelas: incentivo suave, nada triste */
+function somIncentivo() {
+  var ac = audio(); if (!ac) return;
+  nota(ac, 392, 0, 0.18, 'triangle', 0.22); nota(ac, 523, 0.16, 0.3, 'triangle', 0.22);
+}
+function somResp(ok) { if (ok) somAcerto(); else somErro(); }
+function alternarSom() {
+  SOM_LIGADO = !SOM_LIGADO;
+  try { localStorage.setItem('futuraSom', SOM_LIGADO ? 'on' : 'off'); } catch (e) {}
+  $$('.btn-som').forEach(function (b) { b.textContent = SOM_LIGADO ? '🔊' : '🔇'; b.title = SOM_LIGADO ? 'Desligar sons' : 'Ligar sons'; });
+  if (SOM_LIGADO) somAcerto();
+}
+
+/* ======================= LOGIN ======================= */
+function telaLogin(modo, erro) {
+  modo = modo || 'aluno';
+  $('#app').innerHTML =
+    '<div class="login-wrap"><div class="login-card">' +
+    '<div class="bolhas">🌎 🎧 🎮</div>' +
+    '<div class="marca">Futura <span>English</span></div>' +
+    '<div class="sub">Atividades de inglês da Futura</div>' +
+    '<div class="abas-login"><button data-m="aluno" class="' + (modo === 'aluno' ? 'ativa' : '') + '">Sou aluno</button><button data-m="prof" class="' + (modo === 'prof' ? 'ativa' : '') + '">Professor</button></div>' +
+    (erro ? '<div class="erro-msg">' + esc(erro) + '</div>' : '') +
+    '<form id="fLogin">' +
+    (modo === 'aluno' ? '<div class="campo"><label>Usuário</label><input id="lgU" autocomplete="username" autocapitalize="none" required></div>' : '') +
+    '<div class="campo"><label>Senha</label><input id="lgS" type="password" autocomplete="current-password" required></div>' +
+    '<button class="btn laranja grande" style="width:100%;margin-top:6px" type="submit">Entrar</button>' +
+    '</form></div></div>';
+  $$('.abas-login button').forEach(function (b) { b.onclick = function () { telaLogin(b.dataset.m); }; });
+  $('#fLogin').onsubmit = function (ev) {
+    ev.preventDefault();
+    var acao = modo === 'aluno' ? 'login' : 'loginProfessor';
+    var d = modo === 'aluno' ? { usuario: $('#lgU').value, senha: $('#lgS').value } : { senha: $('#lgS').value };
+    call(acao, d).then(function (r) {
+      S = { token: r.token, tipo: r.tipo, nome: r.nome }; guardarSessao(); iniciar();
+    }).catch(function (e) { telaLogin(modo, e.message); });
+  };
+  var f = $('#lgU') || $('#lgS'); if (f) f.focus();
+}
+
+function sair(semChamar) {
+  if (!semChamar && S.token) call('sair', {}, true).catch(function () {});
+  S = { token: null, tipo: null, nome: '' }; guardarSessao(); PROF = null; ABA_PROF = 'acomp'; VOLTAR_FN = null; telaLogin();
+}
+
+function topo(extra) {
+  return '<div class="topo"><div class="marca">Futura <span>English</span></div><div class="esp"></div>' + (extra || '') +
+    '<button class="btn-topo btn-som" onclick="configVoz()" title="Som e voz">' + (SOM_LIGADO ? '🔊' : '🔇') + '</button>' +
+    '<div class="quem">' + esc(S.nome) + '</div><button class="btn-topo" onclick="sair()">Sair</button></div>';
+}
+
+/* ======================= NAVEGAÇÃO (botão voltar) ======================= */
+var VOLTAR_FN = null;
+function gsHist() { try { return (typeof google !== 'undefined' && google.script && google.script.history) ? google.script.history : null; } catch (e) { return null; } }
+function navEmpilhar() {
+  var h = gsHist();
+  try { if (h) h.push({ app: 1 }, {}, ''); else history.pushState({ app: 1 }, '', location.href); } catch (e) {}
+}
+function voltarApp() {
+  if ($('#modal')) { fecharModal(); }
+  else if (VOLTAR_FN) { var f = VOLTAR_FN; VOLTAR_FN = null; f(); }
+  else if (S.token) aviso('Para sair da plataforma, use o botão "Sair".');
+  navEmpilhar();
+}
+(function () {
+  var h = gsHist();
+  try {
+    if (h) { h.replace({ base: 1 }, {}, ''); h.push({ app: 1 }, {}, ''); h.setChangeHandler(function () { voltarApp(); }); }
+    else { history.replaceState({ base: 1 }, '', location.href); history.pushState({ app: 1 }, '', location.href); window.addEventListener('popstate', function () { voltarApp(); }); }
+  } catch (e) {}
+})();
+function numUnid(u) { var m = String(u || '').match(/^\s*(\d+)/); return m ? +m[1] : 0; }
+
+/* ======================= ALUNO ======================= */
+var PAINEL = null;
+function telaAluno() {
+  VOLTAR_FN = null;
+  call('aluno_painel').then(function (p) {
+    PAINEL = p;
+    var ini = esc(String(p.nome).charAt(0).toUpperCase());
+    var html = topo('<div class="estrelas-topo">★ ' + p.estrelas + '</div><button class="btn-topo" onclick="telaRelatorioAluno()">📊 Meu relatório</button><button class="btn-topo" onclick="trocarSenha()">Senha</button>') + '<div class="pagina">' +
+      '<div class="saudacao"><div class="avatar">' + ini + '</div><div><h2>Hello, ' + esc(String(p.nome).split(' ')[0]) + '! 👋</h2><p>' + esc(p.modulo) + ' · Você já ganhou ' + p.estrelas + ' estrelas</p></div></div>';
+    if (!p.semanas.length) {
+      html += '<div class="vazio"><div class="em">📭</div><h3>Nenhuma atividade liberada ainda</h3><p>Quando o professor liberar as atividades da semana, elas aparecem aqui.</p></div>';
+    }
+    p.semanas.forEach(function (s, idx) {
+      var pct = s.total ? Math.round(s.feitas / s.total * 100) : 0;
+      var completo = s.feitas === s.total && s.total > 0;
+      var et = completo ? '<span class="etiqueta et-verde">✔ Concluída</span>' : (s.vencida ? '<span class="etiqueta et-vermelho">Prazo encerrado</span>' : '<span class="etiqueta et-laranja">Prazo: ' + dataBR(s.prazo) + '</span>');
+      html += '<div class="semana"><div class="semana-cab"><h3>' + esc(s.titulo) + '</h3>' + et +
+        '<span class="etiqueta et-azul">' + s.feitas + ' de ' + s.total + ' feitas</span>' +
+        '<div class="barra ' + (completo ? 'ok' : '') + '"><div style="width:' + pct + '%"></div></div></div><div class="grade-ativ">';
+      var maxU = Math.max.apply(null, s.itens.map(function (i) { return numUnid(i.unidade); }).concat([0]));
+      s.itens.forEach(function (i) {
+        var t = infoTipo(i.tipo);
+        var rev = numUnid(i.unidade) < maxU ? '<span class="tag-rev">🔁 Revisão Unit ' + numUnid(i.unidade) + '</span>' : '';
+        html += '<button class="card-ativ ' + (i.feito ? 'feita' : '') + '" onclick="abrirAtividade(\'' + i.id + '\',\'' + s.id + '\')">' +
+          '<div class="ic" style="background:' + t.cor + '">' + t.ic + '</div><div class="tt">' + esc(i.titulo) + '</div><div class="tp">' + t.nome + rev + '</div>' +
+          '<div class="st">' + (i.feito ? estrelasHtml(i.estrelas) + ' <span style="color:var(--verde)">' + i.nota + '%</span>' : '<span style="color:var(--laranja)">▶ Fazer agora</span>') + '</div></button>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+    $('#app').innerHTML = html;
+    window.scrollTo(0, 0);
+  }).catch(falhou);
+}
+
+function trocarSenha() {
+  modal('Trocar minha senha',
+    '<div class="campo"><label>Senha atual</label><input id="tsA" type="password"></div>' +
+    '<div class="campo"><label>Nova senha</label><input id="tsN" type="password"></div>' +
+    '<div class="acoes"><button class="btn laranja" id="tsOk">Salvar</button></div>');
+  $('#tsOk').onclick = function () {
+    call('aluno_trocarSenha', { atual: $('#tsA').value, nova: $('#tsN').value }).then(function () { fecharModal(); aviso('Senha alterada!'); }).catch(falhou);
+  };
+}
+
+function abrirAtividade(id, lib, voltarPara) {
+  call('aluno_atividade', { id: id, liberacao: lib }).then(function (a) {
+    jogar(a, { liberacao: lib, voltar: voltarPara || telaAluno, salvar: true });
+  }).catch(falhou);
+}
+
+
+/* ======================= RELATÓRIO (aluno e professor) ======================= */
+function corNota(n) { return n === null || n === undefined ? '#c9d5ea' : n >= 80 ? 'var(--verde)' : n >= 60 ? 'var(--laranja)' : 'var(--vermelho)'; }
+function barrasHtml(lista, rotulo, valor, extra) {
+  if (!lista.length) return '<p class="dica">Ainda sem dados.</p>';
+  return '<div class="barras">' + lista.map(function (o) {
+    var v = valor(o);
+    return '<div class="linha"><span>' + esc(rotulo(o)) + '</span><div class="trilho"><div style="width:' + (v || 0) + '%;background:' + corNota(v) + '"></div></div><span>' + (v === null ? '-' : v + '%') + '</span></div>' + (extra ? extra(o) : '');
+  }).join('') + '</div>';
+}
+function minutosTx(m) { return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'min' : m + ' min'; }
+function renderRelatorio(r, el, prof) {
+  var R = r.resumo;
+  var html = (prof ? '' : '<div class="saudacao"><div class="avatar">📊</div><div><h2>Meu relatório</h2><p>' + esc(r.aluno.nome) + ' · ' + esc(r.aluno.modulo) + '</p></div></div>') +
+    '<div class="kpis">' +
+    '<div class="kpi"><div class="v">' + R.feitas + '/' + R.liberadas + '</div><div class="r">atividades feitas (' + R.conclusao + '%)</div></div>' +
+    '<div class="kpi"><div class="v" style="color:' + corNota(R.media) + '">' + (R.media === null ? '-' : R.media + '%') + '</div><div class="r">nota média</div></div>' +
+    '<div class="kpi"><div class="v">★ ' + R.estrelas + '</div><div class="r">estrelas</div></div>' +
+    '<div class="kpi"><div class="v">' + (R.pontualidade === null ? '-' : R.pontualidade + '%') + '</div><div class="r">feitas no prazo</div></div>' +
+    '<div class="kpi"><div class="v">' + minutosTx(R.minutos) + '</div><div class="r">tempo de estudo</div></div>' +
+    '<div class="kpi"><div class="v">' + R.diasEstudo + '</div><div class="r">dias de estudo (melhor sequência: ' + R.melhorSequencia + ')</div></div>' +
+    '<div class="kpi"><div class="v">' + R.pendentes + '</div><div class="r">atividades pendentes</div></div>' +
+    '<div class="kpi"><div class="v">' + R.tentativas + '</div><div class="r">tentativas no total</div></div>' +
+    '</div>';
+  if (r.conquistas.length) html += '<div class="caixa"><h3>🏆 Conquistas</h3><div class="selos">' + r.conquistas.map(function (c) { return '<span class="selo">' + c.ic + ' ' + esc(c.nome) + '</span>'; }).join('') + '</div></div>';
+  if (r.pontoForte) html += '<div class="caixa"><h3>💡 Análise</h3><p>' + (prof ? 'O ponto mais forte é' : 'Seu ponto mais forte é') + ' <b style="color:var(--verde)">' + esc(r.pontoForte) + '</b>.' +
+    (r.pontoFraco && r.pontoFraco !== r.pontoForte ? ' ' + (prof ? 'Precisa praticar mais' : 'Vale praticar mais') + ' <b style="color:var(--vermelho)">' + esc(r.pontoFraco) + '</b>.' : '') +
+    (R.pontualidade !== null && R.pontualidade < 70 ? ' Muitas atividades foram feitas depois do prazo: ' + (prof ? 'vale conversar sobre organização da semana.' : 'tente estudar um pouco a cada dia.') : '') +
+    (R.pendentes ? ' Há <b>' + R.pendentes + '</b> atividade(s) para fazer.' : '') + '</p></div>';
+  html += '<div class="grade2"><div class="caixa"><h3>🧠 Por habilidade</h3>' + barrasHtml(r.habilidades, function (h) { return h.habilidade; }, function (h) { return h.media; }) + '</div>' +
+    '<div class="caixa"><h3>📘 Por unidade</h3>' + barrasHtml(r.unidades, function (u) { return 'Unit ' + u.unidade; }, function (u) { return u.media; }) + '</div></div>';
+  if (r.semanas.length) html += '<div class="caixa"><h3>📈 Evolução por semana</h3><div class="colunas">' + r.semanas.map(function (s) {
+    var v = s.media === null ? 0 : s.media;
+    return '<div class="col"><span class="n">' + (s.media === null ? '-' : s.media + '%') + '</span><div class="b" style="height:' + Math.max(3, v) + '%;background:' + corNota(s.media) + '"></div><small>' + esc(String(s.titulo).slice(0, 14)) + '<br>' + s.feitas + '/' + s.total + '</small></div>';
+  }).join('') + '</div></div>';
+  html += '<div class="caixa"><h3>🎮 Por tipo de atividade</h3>' + barrasHtml(r.tipos.sort(function (a, b) { return (b.media || 0) - (a.media || 0); }), function (t) { return infoTipo(t.tipo).ic + ' ' + t.nome + ' (' + t.feitas + ')'; }, function (t) { return t.media; }) + '</div>';
+  if (r.pendentes.length) html += '<div class="caixa"><h3>⏳ Falta fazer</h3>' + r.pendentes.map(function (p) {
+    return '<div class="card-lista"><div class="ic" style="background:' + infoTipo(p.tipo).cor + '">' + infoTipo(p.tipo).ic + '</div><div class="tx"><b>' + esc(p.titulo) + '</b><small>' + esc(p.semana) + ' · prazo ' + dataBR(p.prazo) + (p.vencida ? ' · <span style="color:var(--vermelho)">atrasada</span>' : '') + '</small></div>' +
+      (prof ? '' : '<button class="btn laranja peq" onclick="abrirAtividade(\'' + p.id + '\',\'' + p.liberacao + '\', telaRelatorioAluno)">Fazer</button>') + '</div>';
+  }).join('') + '</div>';
+  if (r.refazer.length) html += '<div class="caixa"><h3>🔁 ' + (prof ? 'Atividades com nota abaixo de 70%' : 'Vale a pena refazer (nota abaixo de 70%)') + '</h3>' + r.refazer.map(function (p) {
+    return '<div class="card-lista"><div class="ic" style="background:' + infoTipo(p.tipo).cor + '">' + infoTipo(p.tipo).ic + '</div><div class="tx"><b>' + esc(p.titulo) + '</b><small style="color:' + corNota(p.nota) + '">nota ' + p.nota + '%</small></div>' +
+      (prof ? '' : '<button class="btn claro peq" onclick="abrirAtividade(\'' + p.id + '\',\'' + p.liberacao + '\', telaRelatorioAluno)">Refazer</button>') + '</div>';
+  }).join('') + '</div>';
+  if (r.erros.length) html += '<div class="caixa"><h3>🎯 O que ' + (prof ? 'mais errou' : 'você mais errou') + '</h3><div class="detalhe-itens">' + r.erros.map(function (e) { return '<span>• ' + esc(e.item) + (e.vezes > 1 ? ' <b>(' + e.vezes + 'x)</b>' : '') + '</span>'; }).join('<br>') + '</div></div>';
+  html += '<div class="caixa"><h3>🗓 Histórico</h3>' + (r.historico.length ? '<div class="tab-scroll"><table class="tabela"><tr><th>Data</th><th>Atividade</th><th>Unidade</th><th>Nota</th><th>Tentativas</th><th>Tempo</th><th>Prazo</th></tr>' + r.historico.map(function (h) {
+    return '<tr><td>' + dataBR(h.data) + '</td><td>' + infoTipo(h.tipo).ic + ' ' + esc(h.titulo) + '</td><td>' + esc(numUnid(h.unidade)) + '</td><td><b style="color:' + corNota(h.nota) + '">' + h.nota + '%</b> ' + estrelasHtml(h.estrelas) + '</td><td>' + h.tentativas + '</td><td>' + (h.segundos ? Math.max(1, Math.round(h.segundos / 60)) + ' min' : '-') + '</td><td>' + (h.atrasada ? '<span class="etiqueta et-vermelho">atrasada</span>' : '<span class="etiqueta et-verde">no prazo</span>') + '</td></tr>';
+  }).join('') + '</table></div>' : '<p class="dica">Nenhuma atividade feita ainda.</p>') + '</div>';
+  el.innerHTML = html;
+}
+function telaRelatorioAluno() {
+  call('aluno_relatorio').then(function (r) {
+    $('#app').innerHTML = topo('<button class="btn-topo" onclick="telaAluno()">← Atividades</button>') + '<div class="pagina" id="relPag"></div>';
+    renderRelatorio(r, $('#relPag'), false);
+    VOLTAR_FN = telaAluno;
+    window.scrollTo(0, 0);
+  }).catch(falhou);
+}
+
+/* ======================= PLAYER ======================= */
+function linhas(conteudo) {
+  return String(conteudo || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(String).map(function (l) {
+    return l.split('|').map(function (p) { return p.trim(); });
+  });
+}
+
+function jogar(a, opt) {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  var cont = opt.preview ? null : $('#app');
+  var corpo = '<div class="player">' +
+    '<div class="player-cab"><button class="btn branco peq" id="pVoltar">← Voltar</button><h2>' + infoTipo(a.tipo).ic + ' ' + esc(a.titulo) + '</h2></div>' +
+    (a.instrucao ? '<div class="instrucao">' + esc(a.instrucao) + '</div>' : '') +
+    '<div class="progresso-ativ oculto" id="pProg"><span id="pProgTx"></span><div class="barra"><div id="pProgBar" style="width:0"></div></div></div>' +
+    '<div class="palco" id="palco"></div></div>';
+  if (opt.preview) {
+    modal('Testando: ' + a.titulo, corpo, true);
+  } else {
+    cont.innerHTML = topo() + '<div class="pagina">' + corpo + '</div>';
+    window.scrollTo(0, 0);
+  }
+  var voltar = function () { if (window.speechSynthesis) speechSynthesis.cancel(); pararMic(); document.onkeydown = null; if (opt.preview) fecharModal(); else opt.voltar(); };
+  var inicioT = Date.now();
+  if (!opt.preview) VOLTAR_FN = voltar;
+  $('#pVoltar').onclick = voltar;
+  var palco = $('#palco');
+  var ctx = {
+    palco: palco,
+    progresso: function (atual, total) {
+      $('#pProg').classList.remove('oculto');
+      $('#pProgTx').textContent = Math.min(atual + 1, total) + ' de ' + total;
+      $('#pProgBar').style.width = Math.round(atual / total * 100) + '%';
+    },
+    fim: function (nota, detalhe) {
+      nota = Math.round(nota);
+      $('#pProg').classList.add('oculto');
+      var est = estrelasDe(nota);
+      var em = nota >= 90 ? '🏆' : nota >= 70 ? '🎉' : nota >= 40 ? '👍' : '💪';
+      var tit = nota >= 90 ? 'Excellent!' : nota >= 70 ? 'Great job!' : nota >= 40 ? 'Good!' : 'Keep trying!';
+      palco.innerHTML = '<div class="resultado"><div class="grande-em">' + em + '</div><h2>' + tit + '</h2><div class="nota">' + nota + '%</div><div>' + estrelasHtml(est) + '</div>' +
+        '<p id="pSalvo" style="color:var(--cinza);font-weight:700">' + (opt.salvar ? 'Salvando...' : 'Modo de teste (nada é salvo)') + '</p>' +
+        '<div class="acoes"><button class="btn claro" id="pDeNovo">↻ Fazer de novo</button><button class="btn laranja" id="pSair">Voltar às atividades</button></div></div>';
+      if (nota >= 70) { confete(); somVitoria(); } else somIncentivo();
+      $('#pDeNovo').onclick = function () { jogar(a, opt); };
+      $('#pSair').onclick = voltar;
+      if (opt.salvar) {
+        call('aluno_salvar', { id: a.id, liberacao: opt.liberacao, nota: nota, detalhe: detalhe || '', segundos: Math.min(3600, Math.round((Date.now() - inicioT) / 1000)) }, true).then(function (r) {
+          $('#pSalvo').textContent = r.nota > nota ? 'Salvo! Sua melhor nota nesta atividade continua ' + r.nota + '%.' : 'Resultado salvo! ✔';
+        }).catch(function (e) { $('#pSalvo').textContent = 'Não foi possível salvar: ' + e.message; });
+      }
+    }
+  };
+  var L = linhas(a.conteudo);
+  if (!L.length) { palco.innerHTML = '<p>Esta atividade ainda não tem conteúdo.</p>'; return; }
+  var f = PLAYERS[a.tipo];
+  if (!f) { palco.innerHTML = '<p>Tipo de atividade desconhecido.</p>'; return; }
+  f(L, ctx);
+}
+
+var PLAYERS = {};
+
+/* --- perguntas (escolha / vf / ouvir / vídeo) --- */
+function perguntas(itens, ctx, modo) {
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= itens.length) return ctx.fim(acertos / itens.length * 100, erros.join('; '));
+    ctx.progresso(i, itens.length);
+    var it = itens[i];
+    var ops = it.opcoes;
+    var html = '';
+    if (modo === 'ouvir') {
+      html += '<div class="linha-audio"><button class="alto-falante" id="qFala">🔊</button><button class="btn-lento" id="qLento">🐢 Devagar</button></div>' +
+        '<div class="pergunta oculto" id="qTexto">' + esc(it.texto) + '</div>';
+    } else {
+      html += '<div class="pergunta">' + esc(it.texto) + '</div>';
+    }
+    html += '<div class="opcoes">' + ops.map(function (o, k) { return '<button class="opcao" data-k="' + k + '">' + esc(o.t) + '</button>'; }).join('') + '</div><div id="qFb"></div>';
+    ctx.palco.innerHTML = html;
+    if (modo === 'ouvir') {
+      $('#qFala').onclick = function () { falar(it.texto); };
+      $('#qLento').onclick = function () { falar(it.texto, true); };
+      setTimeout(function () { falar(it.texto); }, 300);
+    }
+    $$('.opcao', ctx.palco).forEach(function (b) {
+      b.onclick = function () {
+        var o = ops[+b.dataset.k];
+        $$('.opcao', ctx.palco).forEach(function (x) { x.disabled = true; if (ops[+x.dataset.k].c) x.classList.add('certa'); });
+        somResp(o.c); if (o.c) { acertos++; } else { b.classList.add('errada'); erros.push(it.texto); }
+        if (modo === 'ouvir') $('#qTexto').classList.remove('oculto');
+        $('#qFb').innerHTML = '<div class="feedback ' + (o.c ? 'ok' : 'nao') + '">' + (o.c ? '🎉 Correct!' : '❌ Ops! A resposta certa está em verde.') + '</div>' +
+          '<div class="acoes"><button class="btn laranja" id="qProx">' + (i + 1 < itens.length ? 'Próxima →' : 'Ver resultado') + '</button></div>';
+        $('#qProx').onclick = function () { i++; mostra(); };
+        $('#qProx').focus();
+      };
+    });
+  }
+  mostra();
+}
+function itensEscolha(L) {
+  return L.filter(function (p) { return p.length >= 3; }).map(function (p) {
+    var ops = p.slice(1).map(function (o) { return { t: o.replace(/^\*/, '').trim(), c: o.charAt(0) === '*' }; });
+    return { texto: p[0], opcoes: embaralhar(ops) };
+  });
+}
+PLAYERS.escolha = function (L, ctx) { perguntas(itensEscolha(L), ctx, 'escolha'); };
+PLAYERS.ouvir = function (L, ctx) { perguntas(itensEscolha(L), ctx, 'ouvir'); };
+PLAYERS.vf = function (L, ctx) {
+  var itens = L.map(function (p) {
+    var v = /^v/i.test(p[1] || '');
+    return { texto: p[0], opcoes: [{ t: '✔ Verdadeiro', c: v }, { t: '✘ Falso', c: !v }] };
+  });
+  perguntas(itens, ctx, 'vf');
+};
+function embedVideo(url) {
+  var m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  if (m) return 'https://www.youtube.com/embed/' + m[1] + '?rel=0';
+  var d = String(url).match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (d) return 'https://drive.google.com/file/d/' + d[1] + '/preview';
+  return url;
+}
+PLAYERS.video = function (L, ctx) {
+  var url = L[0][0];
+  var itens = itensEscolha(L.slice(1));
+  ctx.palco.innerHTML = '<div class="video-box"><iframe src="' + esc(embedVideo(url)) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>' +
+    '<div class="acoes"><button class="btn laranja grande" id="vOk">' + (itens.length ? 'Já assisti! Responder perguntas →' : 'Já assisti! ✔') + '</button></div>';
+  $('#vOk').onclick = function () { if (itens.length) perguntas(itens, ctx, 'video'); else ctx.fim(100, 'assistiu'); };
+};
+
+/* --- digitar (lacunas) --- */
+PLAYERS.digitar = function (L, ctx) {
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
+    ctx.progresso(i, L.length);
+    var p = L[i];
+    var esperadas = (p[1] || '').split('/').map(function (x) { return x.trim(); }).filter(String);
+    var partes = p[0].split(/_{2,}/);
+    var frase = esc(partes[0]) + '<input id="dIn" autocomplete="off" autocapitalize="none" spellcheck="false">' + esc(partes.slice(1).join('___'));
+    ctx.palco.innerHTML = '<div class="frase-lacuna">' + frase + '</div>' + (p[2] ? '<div class="dica">💡 ' + esc(p[2]) + '</div>' : '') +
+      '<div id="dFb"></div><div class="acoes" id="dAc"><button class="btn laranja" id="dOk">Conferir</button></div>';
+    var inp = $('#dIn'); inp.focus();
+    function conferir() {
+      if (!inp.value.trim()) { inp.focus(); return; }
+      var ok = confere(inp.value, esperadas);
+      inp.disabled = true; inp.classList.add(ok ? 'certa' : 'errada');
+      somResp(ok); if (ok) acertos++; else erros.push(p[0]);
+      $('#dFb').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'nao') + '">' + (ok ? '🎉 Correct!' : '❌ Resposta certa: <b>' + esc(esperadas[0]) + '</b>') + '</div>';
+      $('#dAc').innerHTML = '<button class="btn laranja" id="dProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
+      $('#dProx').onclick = function () { i++; mostra(); }; $('#dProx').focus();
+    }
+    $('#dOk').onclick = conferir;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') conferir(); };
+  }
+  mostra();
+};
+
+/* --- ditado --- */
+PLAYERS.ditado = function (L, ctx) {
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
+    ctx.progresso(i, L.length);
+    var p = L[i], fala = p[0], resps = (p[1] || p[0]).split(' / ').map(function (x) { return x.trim(); }), resp = resps[0];
+    var soletrado = /^([A-Za-z],\s*)+[A-Za-z]$/.test(fala);
+    ctx.palco.innerHTML = '<div class="linha-audio"><button class="alto-falante" id="tFala">🔊</button><button class="btn-lento" id="tLento">🐢 Devagar</button></div>' +
+      '<input class="resp-input" id="tIn" placeholder="Escreva aqui o que você ouviu" autocomplete="off" autocapitalize="none" spellcheck="false">' +
+      '<div id="tFb"></div><div class="acoes" id="tAc"><button class="btn laranja" id="tOk">Conferir</button></div>';
+    var tocar = function (lento) { falar(soletrado ? fala.split(/,\s*/).join('. ') : fala, lento || soletrado); };
+    $('#tFala').onclick = function () { tocar(false); };
+    $('#tLento').onclick = function () { tocar(true); };
+    setTimeout(function () { tocar(false); }, 300);
+    var inp = $('#tIn'); inp.focus();
+    function conferir() {
+      if (!inp.value.trim()) { inp.focus(); return; }
+      var ok = confere(inp.value, resps);
+      inp.disabled = true; inp.classList.add(ok ? 'certa' : 'errada');
+      somResp(ok); if (ok) acertos++; else erros.push(resp);
+      $('#tFb').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'nao') + '">' + (ok ? '🎉 Correct!' : '❌ O certo é: <b>' + esc(resp) + '</b>') + '</div>';
+      $('#tAc').innerHTML = '<button class="btn laranja" id="tProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
+      $('#tProx').onclick = function () { i++; mostra(); }; $('#tProx').focus();
+    }
+    $('#tOk').onclick = conferir;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') conferir(); };
+  }
+  mostra();
+};
+
+/* --- falar (reconhecimento de voz) --- */
+var REC = null;
+function pararMic() { try { if (REC) REC.abort(); } catch (e) {} REC = null; }
+PLAYERS.falar = function (L, ctx) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    ctx.palco.innerHTML = '<div class="vazio" style="box-shadow:none"><div class="em">🎤</div><h3>Seu navegador não reconhece a voz</h3><p>Para fazer esta atividade, abra a plataforma no <b>Google Chrome</b> (computador ou celular Android) ou no Safari do iPhone.</p></div>';
+    return;
+  }
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
+    ctx.progresso(i, L.length);
+    var p = L[i], frase = p[0], tentativas = 0, melhor = 0;
+    ctx.palco.innerHTML = '<div class="pergunta">' + esc(frase) + '</div>' + (p[1] ? '<div class="traducao">' + esc(p[1]) + '</div>' : '') +
+      '<div class="linha-audio"><button class="btn-lento" id="fModelo">🔊 Ouvir modelo</button><button class="mic" id="fMic">🎤</button><button class="btn-lento" id="fLento">🐢 Devagar</button></div>' +
+      '<div class="ouvido" id="fOuv">Toque no microfone e fale a frase.</div><div id="fFb"></div><div class="acoes" id="fAc"><button class="btn branco peq" id="fPular">Pular esta frase</button></div>';
+    $('#fModelo').onclick = function () { falar(frase); };
+    $('#fLento').onclick = function () { falar(frase, true); };
+    function terminar(ok) {
+      pararMic();
+      somResp(ok); if (ok) acertos++; else erros.push(frase);
+      $('#fMic').disabled = true;
+      $('#fAc').innerHTML = '<button class="btn laranja" id="fProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
+      $('#fProx').onclick = function () { i++; mostra(); };
+    }
+    $('#fPular').onclick = function () { $('#fFb').innerHTML = '<div class="feedback nao">Frase pulada.</div>'; terminar(false); };
+    $('#fMic').onclick = function () {
+      if (REC) { pararMic(); return; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      var r = new SR(); REC = r;
+      r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5;
+      var mic = $('#fMic'); mic.classList.add('ouvindo'); $('#fOuv').textContent = 'Ouvindo... pode falar!';
+      r.onresult = function (ev) {
+        var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
+        var sim = Math.max.apply(null, alts.map(function (t) { return similaridade(t, frase); }));
+        melhor = Math.max(melhor, sim); tentativas++;
+        $('#fOuv').innerHTML = 'Entendi: “<b>' + esc(alts[0]) + '</b>”';
+        if (sim >= 0.7) {
+          somAcerto(); $('#fFb').innerHTML = '<div class="feedback ok">🎉 Very good! Pronúncia aprovada.</div>'; terminar(true);
+        } else if (tentativas >= 3) {
+          somErro(); $('#fFb').innerHTML = '<div class="feedback nao">Não foi dessa vez. Ouça o modelo e continue praticando!</div>'; terminar(false);
+        } else {
+          somLeve(); $('#fFb').innerHTML = '<div class="feedback nao">Quase! Ouça o modelo e tente de novo (tentativa ' + tentativas + ' de 3).</div>';
+        }
+      };
+      r.onerror = function (ev) {
+        var m = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'O microfone foi bloqueado. Permita o uso do microfone no navegador.' : ev.error === 'no-speech' ? 'Não ouvi nada. Tente de novo, falando mais perto do microfone.' : 'Não consegui ouvir (' + ev.error + '). Tente de novo.';
+        $('#fOuv').textContent = m;
+      };
+      r.onend = function () { mic.classList.remove('ouvindo'); REC = null; };
+      try { r.start(); } catch (e) { $('#fOuv').textContent = 'Não foi possível usar o microfone.'; mic.classList.remove('ouvindo'); REC = null; }
+    };
+  }
+  mostra();
+};
+
+/* --- fichas: montar frase / letras embaralhadas --- */
+function montador(ctx, pecas, classe, onConfere) {
+  var banco = embaralhar(pecas.map(function (t, k) { return { t: t, k: k }; }));
+  if (pecas.length > 1 && banco.every(function (b, idx) { return b.k === idx; })) banco.reverse();
+  var resp = [];
+  var arrastando = null;
+  function render() {
+    $('#mResp').innerHTML = resp.length ? resp.map(function (p, idx) { return '<button class="ficha lar ' + classe + '" draggable="true" data-r="' + idx + '">' + esc(p.t) + '</button>'; }).join('') : '<span style="color:#9aa7bd;font-weight:700">Toque nas peças abaixo</span>';
+    $('#mBanco').innerHTML = banco.map(function (p, idx) { return '<button class="ficha ' + classe + '" draggable="true" data-b="' + idx + '">' + esc(p.t) + '</button>'; }).join('');
+    $$('[data-b]', ctx.palco).forEach(function (b) {
+      b.onclick = function () { resp.push(banco.splice(+b.dataset.b, 1)[0]); render(); };
+      b.ondragstart = function () { arrastando = { de: 'b', i: +b.dataset.b }; };
+    });
+    $$('[data-r]', ctx.palco).forEach(function (b) {
+      b.onclick = function () { banco.push(resp.splice(+b.dataset.r, 1)[0]); render(); };
+      b.ondragstart = function () { arrastando = { de: 'r', i: +b.dataset.r }; };
+    });
+    $('#mOk').disabled = banco.length > 0;
+  }
+  ctx.palco.insertAdjacentHTML('beforeend', '<div class="area-resposta" id="mResp"></div><div class="banco" id="mBanco"></div><div id="mFb"></div>' +
+    '<div class="acoes" id="mAc"><button class="btn branco" id="mLimpa">↺ Recomeçar</button><button class="btn laranja" id="mOk">Conferir</button></div>');
+  var area = $('#mResp');
+  area.ondragover = function (e) { e.preventDefault(); };
+  area.ondrop = function (e) { e.preventDefault(); if (arrastando && arrastando.de === 'b') { resp.push(banco.splice(arrastando.i, 1)[0]); render(); } arrastando = null; };
+  var bancoEl = $('#mBanco');
+  bancoEl.ondragover = function (e) { e.preventDefault(); };
+  bancoEl.ondrop = function (e) { e.preventDefault(); if (arrastando && arrastando.de === 'r') { banco.push(resp.splice(arrastando.i, 1)[0]); render(); } arrastando = null; };
+  $('#mLimpa').onclick = function () { banco = banco.concat(resp); resp = []; render(); };
+  $('#mOk').onclick = function () {
+    var texto = resp.map(function (p) { return p.t; });
+    $$('.ficha', ctx.palco).forEach(function (f) { f.disabled = true; });
+    $('#mLimpa').remove();
+    onConfere(texto, area);
+  };
+  render();
+}
+PLAYERS.ordenar = function (L, ctx) {
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
+    ctx.progresso(i, L.length);
+    var p = L[i], palavras = p[0].split(/\s+/).filter(String);
+    ctx.palco.innerHTML = (p[1] ? '<div class="pergunta" style="font-size:19px">🇧🇷 ' + esc(p[1]) + '</div>' : '');
+    montador(ctx, palavras, '', function (texto, area) {
+      var ok = normalizar(texto.join(' ')) === normalizar(p[0]);
+      area.classList.add(ok ? 'certa' : 'errada');
+      somResp(ok); if (ok) acertos++; else erros.push(p[0]);
+      $('#mFb').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'nao') + '">' + (ok ? '🎉 Correct!' : '❌ O certo é: <b>' + esc(p[0]) + '</b>') + '</div>';
+      $('#mAc').innerHTML = '<button class="btn claro" id="mOuvir">🔊 Ouvir</button><button class="btn laranja" id="mProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
+      $('#mOuvir').onclick = function () { falar(p[0]); };
+      $('#mProx').onclick = function () { i++; mostra(); };
+    });
+  }
+  mostra();
+};
+PLAYERS.embaralhar = function (L, ctx) {
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
+    ctx.progresso(i, L.length);
+    var p = L[i], palavra = p[0];
+    ctx.palco.innerHTML = (p[1] ? '<div class="pergunta" style="font-size:19px">💡 ' + esc(p[1]) + '</div>' : '');
+    montador(ctx, palavra.split(''), 'letra', function (texto, area) {
+      var ok = texto.join('').toLowerCase() === palavra.toLowerCase();
+      area.classList.add(ok ? 'certa' : 'errada');
+      somResp(ok); if (ok) acertos++; else erros.push(palavra);
+      $('#mFb').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'nao') + '">' + (ok ? '🎉 Correct!' : '❌ A palavra é: <b>' + esc(palavra) + '</b>') + '</div>';
+      $('#mAc').innerHTML = '<button class="btn claro" id="mOuvir">🔊 Ouvir</button><button class="btn laranja" id="mProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
+      $('#mOuvir').onclick = function () { falar(palavra); };
+      $('#mProx').onclick = function () { i++; mostra(); };
+    });
+  }
+  mostra();
+};
+
+/* --- ligar (arrastar) --- */
+PLAYERS.ligar = function (L, ctx) {
+  var pares = L.map(function (p) { var x = p.join('|').split('='); return { a: x[0].trim(), b: (x[1] || '').trim() }; }).filter(function (p) { return p.a && p.b; });
+  var colocado = pares.map(function () { return null; }); // índice da ficha em cada alvo
+  var fichas = embaralhar(pares.map(function (p, k) { return { t: p.b, k: k }; }));
+  var sel = null, arr = null;
+  function render() {
+    var usados = colocado.filter(function (x) { return x !== null; });
+    var html = '<div class="ligar">' + pares.map(function (p, k) {
+      var f = colocado[k] !== null ? fichas[colocado[k]] : null;
+      return '<div class="ligar-linha"><div class="ligar-esq">' + esc(p.a) + '</div><div class="alvo" data-alvo="' + k + '">' +
+        (f ? '<button class="ficha lar" data-tira="' + k + '">' + esc(f.t) + '</button>' : '') + '</div></div>';
+    }).join('') + '</div><div class="banco banco-ligar">' + fichas.map(function (f, idx) {
+      return usados.indexOf(idx) >= 0 ? '' : '<button class="ficha ' + (sel === idx ? 'sel' : '') + '" draggable="true" data-f="' + idx + '">' + esc(f.t) + '</button>';
+    }).join('') + '</div><div id="lFb"></div><div class="acoes" id="lAc"><button class="btn laranja" id="lOk"' + (usados.length < pares.length ? ' disabled' : '') + '>Conferir</button></div>';
+    ctx.palco.innerHTML = html;
+    $$('[data-f]', ctx.palco).forEach(function (b) {
+      b.onclick = function () { sel = sel === +b.dataset.f ? null : +b.dataset.f; render(); if (sel !== null) $$('.alvo', ctx.palco).forEach(function (a) { if (colocado[+a.dataset.alvo] === null) a.classList.add('pronto'); }); };
+      b.ondragstart = function () { arr = +b.dataset.f; };
+    });
+    $$('[data-tira]', ctx.palco).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); colocado[+b.dataset.tira] = null; render(); }; });
+    $$('.alvo', ctx.palco).forEach(function (a) {
+      var k = +a.dataset.alvo;
+      a.onclick = function () { if (sel !== null && colocado[k] === null) { colocado[k] = sel; sel = null; render(); } };
+      a.ondragover = function (e) { e.preventDefault(); };
+      a.ondrop = function (e) { e.preventDefault(); if (arr !== null && colocado[k] === null) { colocado[k] = arr; arr = null; sel = null; render(); } };
+    });
+    $('#lOk').onclick = function () {
+      var certos = 0, erros = [];
+      $$('.alvo', ctx.palco).forEach(function (a) {
+        var k = +a.dataset.alvo, ok = fichas[colocado[k]].k === k;
+        a.classList.add(ok ? 'certa' : 'errada'); if (ok) certos++; else erros.push(pares[k].a);
+        if (!ok) a.insertAdjacentHTML('beforeend', '<small style="margin-left:6px;font-weight:800;color:#11703d">→ ' + esc(pares[k].b) + '</small>');
+      });
+      $$('button.ficha', ctx.palco).forEach(function (b) { b.disabled = true; });
+      somResp(certos >= pares.length * 0.7); $('#lFb').innerHTML = '<div class="feedback ' + (certos === pares.length ? 'ok' : 'nao') + '">Você acertou ' + certos + ' de ' + pares.length + '.</div>';
+      $('#lAc').innerHTML = '<button class="btn laranja" id="lFim">Ver resultado</button>';
+      $('#lFim').onclick = function () { ctx.fim(certos / pares.length * 100, erros.join('; ')); };
+    };
+  }
+  render();
+};
+
+/* --- jogo da memória --- */
+PLAYERS.memoria = function (L, ctx) {
+  var pares = L.map(function (p) { var x = p.join('|').split('='); return [x[0].trim(), (x[1] || '').trim()]; }).filter(function (p) { return p[0] && p[1]; }).slice(0, 10);
+  var cartas = [];
+  pares.forEach(function (p, k) { cartas.push({ t: p[0], k: k }); cartas.push({ t: p[1], k: k }); });
+  cartas = embaralhar(cartas);
+  var abertas = [], achados = 0, jogadas = 0, travado = false;
+  ctx.palco.innerHTML = '<div class="info-jogo"><span id="mjJog">Jogadas: 0</span><span id="mjPar">Pares: 0 de ' + pares.length + '</span></div><div class="memoria">' +
+    cartas.map(function (c, idx) { return '<button class="carta" data-c="' + idx + '">' + esc(c.t) + '</button>'; }).join('') + '</div>';
+  $$('.carta', ctx.palco).forEach(function (b) {
+    b.onclick = function () {
+      if (travado || b.classList.contains('virada') || b.classList.contains('par')) return;
+      b.classList.add('virada'); abertas.push(b);
+      var cc = cartas[+b.dataset.c], parC = pares[cc.k], ingles = /^[A-Za-z]/.test(parC[0]) && !/[ãõçáéíóúâê]/i.test(parC[0]) ? parC[0] : parC[1];
+      if (cc.t === ingles && /^[A-Za-z]/.test(ingles) && !/[ãõçáéíóúâê]/i.test(ingles)) falar(ingles);
+      if (abertas.length < 2) return;
+      jogadas++; $('#mjJog').textContent = 'Jogadas: ' + jogadas;
+      var c1 = cartas[+abertas[0].dataset.c], c2 = cartas[+abertas[1].dataset.c];
+      if (c1.k === c2.k) {
+        abertas.forEach(function (x) { x.classList.remove('virada'); x.classList.add('par'); });
+        somAcerto(); abertas = []; achados++; $('#mjPar').textContent = 'Pares: ' + achados + ' de ' + pares.length;
+        if (achados === pares.length) setTimeout(function () { ctx.fim(Math.max(50, Math.min(100, pares.length * 2 / jogadas * 100)), jogadas + ' jogadas'); }, 700);
+      } else {
+        travado = true; somLeve();
+        setTimeout(function () { abertas.forEach(function (x) { x.classList.remove('virada'); }); abertas = []; travado = false; }, 1000);
+      }
+    };
+  });
+};
+
+/* --- forca --- */
+PLAYERS.forca = function (L, ctx) {
+  var i = 0, acertos = 0, erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
+    ctx.progresso(i, L.length);
+    var palavra = L[i][0].toUpperCase(), dica = L[i][1] || '', usadas = {}, vidas = 6, fim = false;
+    function letrasDe(c) { return /[A-Z]/.test(c); }
+    function render() {
+      var revelada = palavra.split('').map(function (c) { return !letrasDe(c) || usadas[c] ? c : ''; });
+      var ganhou = revelada.join('') === palavra;
+      var html = (dica ? '<div class="pergunta" style="font-size:19px">💡 ' + esc(dica) + '</div>' : '') +
+        '<div class="vidas">' + '❤️'.repeat(vidas) + '🤍'.repeat(6 - vidas) + '</div>' +
+        '<div class="forca-palavra">' + palavra.split('').map(function (c, k) { return c === ' ' ? '<span style="border:0"></span>' : '<span>' + esc(revelada[k]) + '</span>'; }).join('') + '</div>';
+      if (ganhou || vidas === 0) {
+        if (!fim) { fim = true; somResp(ganhou); if (ganhou) acertos++; else erros.push(palavra); falar(palavra.toLowerCase()); }
+        html += '<div class="feedback ' + (ganhou ? 'ok' : 'nao') + '">' + (ganhou ? '🎉 Muito bem!' : '❌ A palavra era: <b>' + esc(palavra) + '</b>') + '</div>' +
+          '<div class="acoes"><button class="btn laranja" id="fgProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button></div>';
+      } else {
+        html += '<div class="teclado">' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (c) {
+          var cls = usadas[c] ? (palavra.indexOf(c) >= 0 ? 'ok' : 'nao') : '';
+          return '<button class="tecla ' + cls + '" data-l="' + c + '"' + (usadas[c] ? ' disabled' : '') + '>' + c + '</button>';
+        }).join('') + '</div>';
+      }
+      ctx.palco.innerHTML = html;
+      $$('.tecla', ctx.palco).forEach(function (b) { b.onclick = function () { tecla(b.dataset.l); }; });
+      var px = $('#fgProx'); if (px) px.onclick = function () { document.onkeydown = null; i++; mostra(); };
+    }
+    function tecla(c) {
+      if (fim || usadas[c]) return;
+      usadas[c] = true; if (palavra.indexOf(c) < 0) { vidas--; if (vidas > 0) somLeve(); } render();
+    }
+    document.onkeydown = function (e) { if (!document.body.contains(ctx.palco)) { document.onkeydown = null; return; } var c = (e.key || '').toUpperCase(); if (/^[A-Z]$/.test(c)) tecla(c); };
+    render();
+  }
+  mostra();
+};
+
+/* --- caça-palavras --- */
+PLAYERS.caca = function (L, ctx) {
+  var lista = L.map(function (p) { return { w: p[0].toUpperCase().replace(/[^A-Z]/g, ''), d: p[1] || '' }; }).filter(function (x) { return x.w.length >= 2 && x.w.length <= 12; }).slice(0, 10);
+  var N = Math.max(10, Math.max.apply(null, lista.map(function (x) { return x.w.length; })) + 1);
+  var grade, pos;
+  function montar() {
+    for (var tent = 0; tent < 60; tent++) {
+      grade = []; for (var r = 0; r < N; r++) { grade.push([]); for (var c = 0; c < N; c++) grade[r].push(''); }
+      pos = []; var ok = true;
+      var dirs = [[0, 1], [1, 0], [1, 1]];
+      for (var k = 0; k < lista.length && ok; k++) {
+        var w = lista[k].w, colocou = false;
+        for (var t = 0; t < 200 && !colocou; t++) {
+          var d = dirs[Math.floor(Math.random() * dirs.length)];
+          var r0 = Math.floor(Math.random() * (N - d[0] * (w.length - 1))), c0 = Math.floor(Math.random() * (N - d[1] * (w.length - 1)));
+          var cabe = true;
+          for (var i = 0; i < w.length; i++) { var g = grade[r0 + d[0] * i][c0 + d[1] * i]; if (g && g !== w[i]) { cabe = false; break; } }
+          if (!cabe) continue;
+          var cel = [];
+          for (i = 0; i < w.length; i++) { grade[r0 + d[0] * i][c0 + d[1] * i] = w[i]; cel.push((r0 + d[0] * i) * N + (c0 + d[1] * i)); }
+          pos.push(cel); colocou = true;
+        }
+        if (!colocou) ok = false;
+      }
+      if (ok) break;
+    }
+    var ab = 'ABCDEFGHIJKLMNOPRSTUVWY';
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (!grade[r][c]) grade[r][c] = ab[Math.floor(Math.random() * ab.length)];
+  }
+  montar();
+  var achadas = {}, ini = null;
+  function render() {
+    var marcadas = {};
+    Object.keys(achadas).forEach(function (k) { pos[k].forEach(function (c) { marcadas[c] = 1; }); });
+    ctx.palco.innerHTML = '<div class="info-jogo"><span>Toque na 1ª e na última letra da palavra</span><span>' + Object.keys(achadas).length + ' de ' + lista.length + '</span></div>' +
+      '<div class="caca" style="grid-template-columns:repeat(' + N + ',1fr)">' + grade.map(function (lin, r) { return lin.map(function (ch, c) { var id = r * N + c; return '<button class="cc ' + (marcadas[id] ? 'achou' : '') + (ini === id ? ' ini' : '') + '" data-i="' + id + '">' + ch + '</button>'; }).join(''); }).join('') + '</div>' +
+      '<div class="lista-caca">' + lista.map(function (x, k) { return '<span class="' + (achadas[k] ? 'ok' : '') + '">' + (achadas[k] ? x.w : (x.d ? esc(x.d) : x.w.length + ' letras')) + '</span>'; }).join('') + '</div>' +
+      '<div class="acoes"><button class="btn branco" id="ccFim">Terminar</button></div>';
+    $$('.cc', ctx.palco).forEach(function (b) { b.onclick = function () { clicar(+b.dataset.i); }; });
+    $('#ccFim').onclick = function () { ctx.fim(Object.keys(achadas).length / lista.length * 100, 'achou ' + Object.keys(achadas).length); };
+  }
+  function clicar(id) {
+    if (ini === null) { ini = id; render(); return; }
+    var a = ini, b = id; ini = null;
+    for (var k = 0; k < pos.length; k++) {
+      if (achadas[k]) continue;
+      var p = pos[k];
+      if ((p[0] === a && p[p.length - 1] === b) || (p[0] === b && p[p.length - 1] === a)) { achadas[k] = 1; somAcerto(); falar(lista[k].w.toLowerCase()); break; }
+    }
+    render();
+    if (Object.keys(achadas).length === lista.length) setTimeout(function () { ctx.fim(100, 'todas'); }, 700);
+  }
+  render();
+};
+
+/* --- estoura balões --- */
+PLAYERS.baloes = function (L, ctx) {
+  var pares = L.map(function (p) { var x = p.join('|').split('='); return { a: x[0].trim(), b: (x[1] || '').trim() }; }).filter(function (p) { return p.a && p.b; });
+  var ordem = embaralhar(pares), i = 0, acertos = 0, erros = [], timer = null;
+  var cores = ['#e5487f', '#f28c1b', '#1fa35c', '#2f6fdb', '#7b4fd6', '#16a6b6'];
+  function mostra() {
+    clearInterval(timer);
+    if (i >= ordem.length) return ctx.fim(acertos / ordem.length * 100, erros.join('; '));
+    ctx.progresso(i, ordem.length);
+    var it = ordem[i];
+    var outros = embaralhar(pares.filter(function (p) { return p.b !== it.b; })).slice(0, 3).map(function (p) { return p.b; });
+    var ops = embaralhar([it.b].concat(outros));
+    ctx.palco.innerHTML = '<div class="pergunta">🎯 ' + esc(it.a) + '</div><div class="ceu" id="ceu">' + ops.map(function (o, k) {
+      return '<button class="balao" data-o="' + esc(o) + '" style="left:' + (4 + k * 24) + '%;background:' + cores[(i + k) % cores.length] + ';animation-delay:' + (k * 0.35) + 's">' + esc(o) + '</button>';
+    }).join('') + '</div><div id="bFb"></div>';
+    var resp = false;
+    $$('.balao', ctx.palco).forEach(function (b) {
+      b.onclick = function () {
+        if (resp) return; resp = true;
+        var ok = b.dataset.o === it.b;
+        b.classList.add(ok ? 'estourou' : 'errado');
+        somResp(ok); if (ok) { acertos++; falar(it.b); } else { erros.push(it.a); $$('.balao', ctx.palco).forEach(function (x) { if (x.dataset.o === it.b) x.classList.add('certo'); }); }
+        $('#bFb').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'nao') + '">' + (ok ? '💥 POP! Correct!' : '❌ A resposta era: <b>' + esc(it.b) + '</b>') + '</div>';
+        setTimeout(function () { if (document.body.contains(ctx.palco)) { i++; mostra(); } }, ok ? 900 : 1800);
+      };
+    });
+    // os balões sobem; se escaparem, conta como erro
+    timer = setTimeout(function () {
+      if (resp || !document.body.contains(ctx.palco) || !$('#bFb')) return; resp = true; erros.push(it.a); somErro();
+      $('#bFb').innerHTML = '<div class="feedback nao">🎈 Os balões fugiram! A resposta era: <b>' + esc(it.b) + '</b></div>';
+      setTimeout(function () { if (document.body.contains(ctx.palco)) { i++; mostra(); } }, 1800);
+    }, 9500);
+  }
+  mostra();
+};
+
+/* --- quiz relâmpago (contra o relógio) --- */
+PLAYERS.relampago = function (L, ctx) {
+  var itens = embaralhar(itensEscolha(L)), i = 0, acertos = 0, erros = [], seq = 0, melhorSeq = 0, tempo = 0, timer = null;
+  var LIMITE = 10;
+  function mostra() {
+    clearInterval(timer);
+    if (i >= itens.length) return ctx.fim(acertos / itens.length * 100, 'sequência máxima ' + melhorSeq);
+    ctx.progresso(i, itens.length);
+    var it = itens[i]; tempo = LIMITE;
+    ctx.palco.innerHTML = '<div class="info-jogo"><span>⚡ Sequência: ' + seq + '</span><span id="rqT">⏱ ' + tempo + 's</span></div><div class="relogio"><div id="rqBar"></div></div>' +
+      '<div class="pergunta">' + esc(it.texto) + '</div><div class="opcoes rq">' + it.opcoes.map(function (o, k) { return '<button class="opcao" data-k="' + k + '">' + esc(o.t) + '</button>'; }).join('') + '</div>';
+    var resp = false;
+    function responder(o, b) {
+      if (resp) return; resp = true; clearInterval(timer);
+      $$('.opcao', ctx.palco).forEach(function (x) { x.disabled = true; if (it.opcoes[+x.dataset.k].c) x.classList.add('certa'); });
+      somResp(!!(o && o.c)); if (o && o.c) { acertos++; seq++; melhorSeq = Math.max(melhorSeq, seq); } else { seq = 0; erros.push(it.texto); if (b) b.classList.add('errada'); }
+      setTimeout(function () { if (document.body.contains(ctx.palco)) { i++; mostra(); } }, o && o.c ? 600 : 1400);
+    }
+    $$('.opcao', ctx.palco).forEach(function (b) { b.onclick = function () { responder(it.opcoes[+b.dataset.k], b); }; });
+    timer = setInterval(function () {
+      tempo--; var t = $('#rqT'); if (!t) { clearInterval(timer); return; }
+      t.textContent = '⏱ ' + tempo + 's'; $('#rqBar').style.width = (tempo / LIMITE * 100) + '%';
+      if (tempo <= 0) responder(null, null);
+    }, 1000);
+  }
+  ctx.palco.innerHTML = '<div class="resultado"><div class="grande-em">⚡</div><h2>Quiz relâmpago</h2><p style="font-weight:700;color:var(--cinza)">Você tem ' + LIMITE + ' segundos para cada pergunta. Faça a maior sequência de acertos!</p><div class="acoes"><button class="btn laranja grande" id="rqGo">Começar!</button></div></div>';
+  $('#rqGo').onclick = mostra;
+};
+
+/* --- ouvir e entender (compreensão de texto) --- */
+PLAYERS.compreensao = function (L, ctx) {
+  var texto = '', qs = [];
+  L.forEach(function (p) { var j = p.join(' | '); if (/^TEXTO\s*:/i.test(j)) texto = j.replace(/^TEXTO\s*:/i, '').trim(); else qs.push(p); });
+  var itens = itensEscolha(qs);
+  var ouviu = 0;
+  ctx.palco.innerHTML = '<div class="pergunta" style="font-size:20px">🎧 Ouça o texto com atenção</div>' +
+    '<div class="linha-audio"><button class="alto-falante" id="cpFala">🔊</button><button class="btn-lento" id="cpLento">🐢 Devagar</button></div>' +
+    '<p class="dica">Dica: tente entender só ouvindo. Se precisar, você pode ver o texto.</p>' +
+    '<div class="texto-leitura oculto" id="cpTxt">' + esc(texto) + '</div>' +
+    '<div class="acoes"><button class="btn branco" id="cpVer">👁 Ver o texto</button><button class="btn laranja" id="cpIr" disabled>Responder perguntas →</button></div>';
+  function tocou() { ouviu++; $('#cpIr').disabled = false; }
+  $('#cpFala').onclick = function () { falar(texto, false); tocou(); };
+  $('#cpLento').onclick = function () { falar(texto, true); tocou(); };
+  $('#cpVer').onclick = function () { $('#cpTxt').classList.toggle('oculto'); };
+  $('#cpIr').onclick = function () {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    ctx.palco.innerHTML = '<div class="linha-audio" style="margin-bottom:6px"><button class="btn-lento" id="cpDeNovo">🔊 Ouvir o texto de novo</button></div><div id="cpSub"></div>';
+    $('#cpDeNovo').onclick = function () { falar(texto, false); };
+    perguntas(itens, { palco: $('#cpSub'), progresso: ctx.progresso, fim: ctx.fim }, 'escolha');
+  };
+};
+
+/* --- comparação palavra por palavra (leitura) --- */
+function compararLeitura(ouvido, alvo) {
+  var palavras = String(alvo).split(/\s+/).filter(String);
+  var rec = normalizar(ouvido).split(' ').filter(String), pos = 0, ok = 0;
+  var marcadas = palavras.map(function (w) {
+    var n = normalizar(w).split(' ').filter(String);
+    if (!n.length) return { w: w, ok: true };
+    var achou = true, p = pos;
+    n.forEach(function (x) { var k = rec.indexOf(x, p); if (k < 0 || k > p + 3) achou = false; else p = k + 1; });
+    if (achou) { pos = p; ok++; }
+    return { w: w, ok: achou };
+  });
+  var total = marcadas.filter(function (m) { return normalizar(m.w); }).length || 1;
+  return { marcadas: marcadas, nota: Math.round(ok / total * 100) };
+}
+
+/* --- leitura em voz alta (grava e corrige) --- */
+PLAYERS.leitura = function (L, ctx) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var grava = !!(navigator.mediaDevices && window.MediaRecorder) && !/Android|iPhone|iPad/i.test(navigator.userAgent);
+  var i = 0, notas = [], erros = [];
+  function mostra() {
+    if (i >= L.length) return ctx.fim(notas.reduce(function (t, n) { return t + n; }, 0) / Math.max(1, notas.length), erros.join('; '));
+    ctx.progresso(i, L.length);
+    var frase = L[i][0], trad = L[i][1] || '', tent = 0, melhor = 0, urlGravacao = null, rec = null, mr = null, pedacos = [];
+    ctx.palco.innerHTML = '<div class="texto-leitura" id="lrTxt">' + frase.split(/\s+/).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' ') + '</div>' +
+      (trad ? '<div class="traducao" style="margin-top:6px">' + esc(trad) + '</div>' : '') +
+      '<div class="linha-audio"><button class="btn-lento" id="lrModelo">🔊 Ouvir modelo</button><button class="mic" id="lrMic">🎤</button><button class="btn-lento oculto" id="lrMinha">▶ Minha leitura</button></div>' +
+      '<div class="ouvido" id="lrOuv">' + (SR ? 'Toque no microfone e leia a frase em voz alta.' : 'Seu navegador não reconhece voz. Use o Google Chrome.') + '</div><div id="lrFb"></div>' +
+      '<div class="acoes" id="lrAc"><button class="btn branco peq" id="lrPular">Pular</button></div>';
+    $('#lrModelo').onclick = function () { falar(frase); };
+    $('#lrMinha').onclick = function () { if (urlGravacao) new Audio(urlGravacao).play(); };
+    function proxima(nota) {
+      pararMic(); notas.push(nota); if (nota < 70) erros.push(frase);
+      $('#lrAc').innerHTML = '<button class="btn laranja" id="lrProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
+      $('#lrProx').onclick = function () { i++; mostra(); };
+    }
+    $('#lrPular').onclick = function () { proxima(melhor); };
+    if (!SR) { $('#lrMic').disabled = true; return; }
+    $('#lrMic').onclick = function () {
+      if (REC) { pararMic(); return; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      var r = new SR(); REC = r; rec = r;
+      r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
+      $('#lrMic').classList.add('ouvindo'); $('#lrOuv').textContent = 'Gravando... leia agora!';
+      if (grava) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+          pedacos = []; mr = new MediaRecorder(st);
+          mr.ondataavailable = function (e) { pedacos.push(e.data); };
+          mr.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); urlGravacao = URL.createObjectURL(new Blob(pedacos)); var b = $('#lrMinha'); if (b) b.classList.remove('oculto'); };
+          mr.start();
+        }).catch(function () { grava = false; });
+      }
+      r.onresult = function (ev) {
+        var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
+        var res = alts.map(function (t) { return compararLeitura(t, frase); }).sort(function (a, b) { return b.nota - a.nota; })[0];
+        tent++; melhor = Math.max(melhor, res.nota);
+        $('#lrTxt').innerHTML = res.marcadas.map(function (m) { return '<span class="' + (m.ok ? 'pal-ok' : 'pal-erro') + '">' + esc(m.w) + '</span>'; }).join(' ');
+        $('#lrOuv').innerHTML = 'Entendi: “<b>' + esc(alts[0]) + '</b>” · <b>' + res.nota + '%</b>';
+        if (res.nota >= 80) { somAcerto(); $('#lrFb').innerHTML = '<div class="feedback ok">🎉 Excellent reading! As palavras em verde foram lidas certinho.</div>'; proxima(melhor); }
+        else if (tent >= 3) { somErro(); $('#lrFb').innerHTML = '<div class="feedback nao">Boa tentativa! Ouça o modelo e treine as palavras em vermelho.</div>'; proxima(melhor); }
+        else { somLeve(); $('#lrFb').innerHTML = '<div class="feedback nao">Quase! As palavras em vermelho precisam de atenção. Tente de novo (' + tent + ' de 3).</div>'; }
+      };
+      r.onerror = function (ev) { $('#lrOuv').textContent = ev.error === 'not-allowed' ? 'O microfone foi bloqueado. Permita o uso do microfone.' : ev.error === 'no-speech' ? 'Não ouvi nada. Tente de novo mais perto do microfone.' : 'Não consegui ouvir. Tente de novo.'; };
+      r.onend = function () { var m = $('#lrMic'); if (m) m.classList.remove('ouvindo'); REC = null; if (mr && mr.state === 'recording') mr.stop(); };
+      try { r.start(); } catch (e) { REC = null; }
+    };
+  }
+  mostra();
+};
+
+/* --- diálogo falado com o sistema --- */
+function padraoRegex(p) {
+  var n = normalizar(p.replace(/\*/g, ' ZZCURINGAZZ ')).replace(/zzcuringazz/g, '*');
+  var partes = n.split('*').map(function (x) { return x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  return new RegExp('(?:^|\\s)' + partes.join('\\s*(.*?)\\s*') + '(?:\\s|$)');
+}
+function confereDialogo(resp, padroes) {
+  var r = normalizar(resp);
+  if (!r) return null;
+  for (var k = 0; k < padroes.length; k++) {
+    var p = padroes[k].trim(); if (!p) continue;
+    if (p === '*') return { ok: true, cap: resp.trim() };
+    var m = r.match(padraoRegex(p));
+    if (m) return { ok: true, cap: (m[1] || '').trim() };
+    if (p.indexOf('*') < 0 && similaridade(resp, p) >= 0.75) return { ok: true, cap: '' };
+  }
+  return { ok: false };
+}
+PLAYERS.dialogo = function (L, ctx) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var i = 0, acertos = 0, turnos = L.filter(function (p) { return p[1]; }).length || 1, erros = [], cap = '';
+  ctx.palco.innerHTML = '<div class="chat" id="dgChat"></div><div id="dgCtl"></div>';
+  function bolha(quem, txt, cls) {
+    var c = $('#dgChat'); if (!c) return;
+    c.insertAdjacentHTML('beforeend', '<div class="bolha ' + quem + ' ' + (cls || '') + '">' + (quem === 'sis' ? '<span class="quem">🤖</span>' : '') + esc(txt) + '</div>');
+    c.scrollTop = c.scrollHeight;
+  }
+  function maiusc(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  function turno() {
+    if (!document.body.contains(ctx.palco)) return;
+    if (i >= L.length) return setTimeout(function () { ctx.fim(acertos / turnos * 100, erros.join('; ')); }, 1200);
+    var p = L[i], fala = p[0].replace(/\{resp\}/g, maiusc(cap) || 'friend'), padroes = (p[1] || '').split('/'), dica = p[2] || '', tent = 0;
+    ctx.progresso(i, L.length);
+    bolha('sis', fala); falar(fala);
+    if (!p[1]) { i++; return setTimeout(turno, 2500); }
+    $('#dgCtl').innerHTML = '<div class="linha-audio" style="margin:10px 0 6px">' +
+      '<button class="btn-lento" id="dgRep">🔊 Repetir</button>' + (SR ? '<button class="mic" id="dgMic">🎤</button>' : '') + '<button class="btn-lento" id="dgDica">💡 Dica</button></div>' +
+      '<div class="ouvido" id="dgOuv">' + (SR ? 'Toque no microfone e responda falando.' : 'Escreva sua resposta em inglês.') + '</div>' +
+      '<div class="linha-digitar"><input class="resp-input" id="dgIn" placeholder="ou digite sua resposta aqui" autocomplete="off"><button class="btn laranja" id="dgEnv">Enviar</button></div>';
+    $('#dgRep').onclick = function () { falar(fala); };
+    $('#dgDica').onclick = function () { $('#dgOuv').innerHTML = '💡 ' + esc(dica || 'Responda com uma frase curta em inglês.'); };
+    function responder(txt) {
+      if (!txt || !txt.trim()) return;
+      var r = confereDialogo(txt, padroes);
+      if (r && r.ok) {
+        bolha('eu', txt, 'certa'); somAcerto(); acertos++; if (r.cap) cap = r.cap.split(' ').slice(0, 3).join(' ');
+        $('#dgCtl').innerHTML = ''; i++; setTimeout(turno, 900);
+      } else {
+        tent++; bolha('eu', txt, 'errada');
+        if (tent >= 2) {
+          somErro(); erros.push(p[0]);
+          var ex = dica && /:/.test(dica) ? dica.split(':').slice(1).join(':').trim() : padroes[0].replace(/\*/g, '...');
+          bolha('sis', 'You could say: ' + ex, 'exemplo'); falar('You could say: ' + ex.replace(/\.\.\./g, ''));
+          $('#dgCtl').innerHTML = ''; i++; setTimeout(turno, 3200);
+        } else { somLeve(); bolha('sis', "Sorry, can you say that again?"); falar("Sorry, can you say that again?"); }
+      }
+    }
+    $('#dgEnv').onclick = function () { responder($('#dgIn').value); $('#dgIn').value = ''; };
+    $('#dgIn').onkeydown = function (e) { if (e.key === 'Enter') $('#dgEnv').click(); };
+    if (SR) $('#dgMic').onclick = function () {
+      if (REC) { pararMic(); return; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      var r = new SR(); REC = r; r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
+      $('#dgMic').classList.add('ouvindo'); $('#dgOuv').textContent = 'Ouvindo...';
+      r.onresult = function (ev) {
+        var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
+        var boa = alts.filter(function (t) { var x = confereDialogo(t, padroes); return x && x.ok; })[0];
+        responder(boa || alts[0]);
+      };
+      r.onerror = function (ev) { var o = $('#dgOuv'); if (o) o.textContent = ev.error === 'not-allowed' ? 'Microfone bloqueado. Você pode digitar a resposta.' : 'Não ouvi. Tente de novo ou digite.'; };
+      r.onend = function () { var m = $('#dgMic'); if (m) m.classList.remove('ouvindo'); REC = null; };
+      try { r.start(); } catch (e) { REC = null; }
+    };
+  }
+  turno();
+};
+
+/* ======================= MODAL ======================= */
+function modal(titulo, html, largo) {
+  fecharModal();
+  var m = document.createElement('div'); m.className = 'modal-fundo'; m.id = 'modal';
+  m.innerHTML = '<div class="modal" style="' + (largo ? 'max-width:820px' : '') + '"><div class="modal-cab"><h3>' + esc(titulo) + '</h3><button class="fechar" onclick="fecharModal()">✕</button></div><div id="modalCorpo">' + html + '</div></div>';
+  document.body.appendChild(m);
+}
+function fecharModal() { var m = $('#modal'); if (m) m.remove(); if (window.speechSynthesis) speechSynthesis.cancel(); pararMic(); document.onkeydown = null; }
+
+/* ======================= PROFESSOR ======================= */
+var ABA_PROF = 'acomp';
+function telaProf(aba) {
+  if (aba) ABA_PROF = aba;
+  call('prof_inicio').then(function (d) { PROF = d; desenharProf(); }).catch(falhou);
+}
+function opcoesModulo(sel, comTodos) {
+  return (comTodos ? '<option value="">Todos os módulos</option>' : '') + PROF.modulos.map(function (m) { return '<option' + (m === sel ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
+}
+function nomeAluno(id) { var a = PROF.alunos.filter(function (x) { return x.id === id; })[0]; return a ? a.nome : id; }
+
+/* --- acompanhamento --- */
+function abaLib() {
+  var c = $('#conteudoProf');
+  var libs = PROF.liberacoes.slice().sort(function (a, b) { return new Date(b.inicio) - new Date(a.inicio); });
+  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><h3 style="flex:1;margin:0">Atividades liberadas por semana</h3><button class="btn laranja" id="libNova">+ Nova liberação</button></div>' +
+    (libs.length ? '<div class="tab-scroll"><table class="tabela"><tr><th>Título</th><th>Módulo</th><th>Período</th><th>Atividades</th><th>Alunos</th><th>Relatório</th><th></th></tr>' + libs.map(function (l) {
+      var n = l.atividades.split(',').filter(String).length;
+      var al = l.alunos === 'TODOS' ? 'Todos do módulo' : l.alunos.split(',').filter(String).length + ' aluno(s)';
+      return '<tr><td><b>' + esc(l.titulo) + '</b></td><td>' + esc(l.modulo) + '</td><td style="white-space:nowrap">' + dataBR(l.inicio) + ' a ' + dataBR(l.prazo) + '</td><td>' + n + '</td><td>' + al + '</td><td>' + (String(l.relatorio).indexOf('GERADO') === 0 ? '<span class="etiqueta et-verde">Enviado</span>' : '<span class="etiqueta et-azul">Aguardando prazo</span>') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn claro peq" data-ed="' + l.id + '">Editar</button> <button class="btn branco peq" data-ex="' + l.id + '">🗑</button></td></tr>';
+    }).join('') + '</table></div>' : '<p>Nenhuma liberação criada ainda.</p>') + '</div>';
+  $('#libNova').onclick = function () { formLib(null); };
+  $$('[data-ed]').forEach(function (b) { b.onclick = function () { formLib(PROF.liberacoes.filter(function (l) { return l.id === b.dataset.ed; })[0]); }; });
+  $$('[data-ex]').forEach(function (b) {
+    b.onclick = function () { if (confirm('Excluir esta liberação? O progresso dos alunos nela deixa de aparecer.')) call('prof_excluirLiberacao', { id: b.dataset.ex }).then(function () { telaProf('lib'); }).catch(falhou); };
+  });
+}
+function proximaSegunda() { var d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; }
+function formLib(l) {
+  var hoje = new Date(); if (hoje.getDay() !== 1) hoje = proximaSegunda();
+  var fim = new Date(hoje); fim.setDate(fim.getDate() + 6);
+  var mod = l ? l.modulo : (PROF.modulos.indexOf('Turning Point 1') >= 0 ? 'Turning Point 1' : PROF.modulos[0]);
+  var selAtiv = l ? l.atividades.split(',').filter(String) : [];
+  var selAlunos = l && l.alunos !== 'TODOS' ? l.alunos.split(',').filter(String) : [];
+  modal(l ? 'Editar liberação' : 'Nova liberação semanal',
+    '<div class="campo"><label>Título (aparece para o aluno e no e-mail)</label><input id="flT" value="' + esc(l ? l.titulo : 'Semana 1 - Unit 1') + '"></div>' +
+    '<div class="grade2"><div class="campo"><label>Módulo</label><select id="flM">' + opcoesModulo(mod) + '</select></div><div></div>' +
+    '<div class="campo"><label>Início</label><input type="date" id="flI" value="' + dataInput(l ? l.inicio : hoje.toISOString()) + '"></div>' +
+    '<div class="campo"><label>Prazo final</label><input type="date" id="flP" value="' + dataInput(l ? l.prazo : fim.toISOString()) + '"></div></div>' +
+    '<div class="campo"><label>Para quem?</label><select id="flQuem"><option value="TODOS">Todos os alunos do módulo</option><option value="ESC"' + (selAlunos.length ? ' selected' : '') + '>Escolher alunos</option></select></div>' +
+    '<div class="campo" id="flAlunosBox"><div class="lista-check" id="flAlunos"></div></div>' +
+    '<div class="caixa" style="background:var(--laranjac);box-shadow:none"><h3 style="margin-bottom:6px">⚡ Montar a semana automaticamente (com revisão)</h3>' +
+    '<p class="dica" style="text-align:left;margin:0 0 8px">Marca todas as atividades da unidade escolhida e sorteia algumas das unidades anteriores para revisar o conteúdo.</p>' +
+    '<div class="linha-ferr" style="margin:0"><div class="campo"><label>Unidade da semana</label><select id="flUni"></select></div>' +
+    '<div class="campo"><label>Revisão: atividades de cada unidade anterior</label><select id="flRev">' + [0, 1, 2, 3, 4, 5].map(function (n) { return '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
+    '<button class="btn laranja" id="flAuto">Montar</button></div></div>' +
+    '<div class="campo"><label>Atividades (você pode marcar e desmarcar à vontade)</label><div class="lista-check" id="flAtiv"></div></div>' +
+    '<div class="acoes"><button class="btn laranja grande" id="flOk">Salvar liberação</button></div>', true);
+  function desenharListas() {
+    var m = $('#flM').value;
+    var al = PROF.alunos.filter(function (a) { return a.modulo === m && a.ativo; });
+    $('#flAlunos').innerHTML = al.length ? al.map(function (a) { return '<label><input type="checkbox" value="' + a.id + '"' + (selAlunos.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + esc(a.nome) + '</label>'; }).join('') : '<em>Nenhum aluno ativo neste módulo.</em>';
+    $('#flAlunosBox').classList.toggle('oculto', $('#flQuem').value === 'TODOS');
+    var ativs = PROF.atividades.filter(function (a) { return a.modulo === m && a.ativa; }).sort(function (a, b) { return a.unidade.localeCompare(b.unidade, 'pt', { numeric: true }) || a.ordem - b.ordem; });
+    var grupo = null, html = '';
+    ativs.forEach(function (a) {
+      if (a.unidade !== grupo) { grupo = a.unidade; html += '<div class="grupo">Unit ' + esc(a.unidade) + ' <a href="#" data-gr="' + esc(a.unidade) + '" style="font-size:12px">(marcar todas)</a></div>'; }
+      html += '<label><input type="checkbox" value="' + a.id + '" data-u="' + esc(a.unidade) + '"' + (selAtiv.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + infoTipo(a.tipo).ic + ' ' + esc(a.titulo) + '</label>';
+    });
+    $('#flAtiv').innerHTML = html || '<em>Nenhuma atividade cadastrada neste módulo.</em>';
+    var unids = []; ativs.forEach(function (a) { if (unids.indexOf(a.unidade) < 0) unids.push(a.unidade); });
+    $('#flUni').innerHTML = unids.map(function (u) { return '<option value="' + esc(u) + '">Unit ' + esc(u) + '</option>'; }).join('');
+    $$('[data-gr]').forEach(function (g) { g.onclick = function (e) { e.preventDefault(); $$('#flAtiv input').forEach(function (x) { if (x.dataset.u === g.dataset.gr) x.checked = true; }); }; });
+  }
+  $('#flM').onchange = desenharListas; $('#flQuem').onchange = desenharListas;
+  desenharListas();
+  $('#flAuto').onclick = function () {
+    var u = $('#flUni').value, nU = numUnid(u), k = +$('#flRev').value;
+    var ativs = PROF.atividades.filter(function (a) { return a.modulo === $('#flM').value && a.ativa; });
+    var marcar = ativs.filter(function (a) { return a.unidade === u; }).map(function (a) { return a.id; });
+    var anteriores = []; ativs.forEach(function (a) { if (numUnid(a.unidade) < nU && anteriores.indexOf(a.unidade) < 0) anteriores.push(a.unidade); });
+    var preferidos = ['relampago', 'baloes', 'memoria', 'caca', 'forca', 'ouvir', 'dialogo', 'compreensao', 'escolha', 'ligar', 'digitar', 'ordenar', 'embaralhar', 'leitura', 'falar', 'ditado', 'vf'];
+    anteriores.forEach(function (ua) {
+      var cand = embaralhar(ativs.filter(function (a) { return a.unidade === ua; }));
+      var usados = {}, esc2 = [];
+      cand.forEach(function (a) { if (esc2.length < k && !usados[a.tipo]) { usados[a.tipo] = 1; esc2.push(a); } });
+      cand.forEach(function (a) { if (esc2.length < k && esc2.indexOf(a) < 0) esc2.push(a); });
+      esc2.forEach(function (a) { marcar.push(a.id); });
+    });
+    $$('#flAtiv input').forEach(function (x) { x.checked = marcar.indexOf(x.value) >= 0; });
+    if (!l) $('#flT').value = 'Unit ' + nU + (anteriores.length && k ? ' + revisão' : '');
+    aviso(marcar.length + ' atividades marcadas.');
+  };
+  $('#flOk').onclick = function () {
+    var marc = $$('#flAtiv input:checked').map(function (x) { return { id: x.value, u: numUnid(x.dataset.u) }; });
+    var maxU = Math.max.apply(null, marc.map(function (m) { return m.u; }).concat([0]));
+    marc.sort(function (a, b) { var pa = a.u === maxU ? 0 : 1, pb = b.u === maxU ? 0 : 1; return pa - pb || b.u - a.u; });
+    var ativs = marc.map(function (m) { return m.id; });
+    var alunos = $('#flQuem').value === 'TODOS' ? 'TODOS' : $$('#flAlunos input:checked').map(function (x) { return x.value; }).join(',');
+    if (!ativs.length) return aviso('Marque pelo menos uma atividade.');
+    if (!alunos) return aviso('Marque pelo menos um aluno.');
+    call('prof_salvarLiberacao', { id: l ? l.id : '', titulo: $('#flT').value, modulo: $('#flM').value, inicio: $('#flI').value, prazo: $('#flP').value, atividades: ativs.join(','), alunos: alunos })
+      .then(function () { fecharModal(); aviso('Liberação salva!'); telaProf('lib'); }).catch(falhou);
+  };
+}
+
+/* --- atividades --- */
+var FILTRO_ATIV = { modulo: 'Turning Point 1', unidade: '' };
+var AJUDA_TIPOS = {
+  escolha: 'Uma pergunta por linha. Separe as opções com <code>|</code> e marque a certa com <code>*</code>.<pre>What\'s up? | *Informal | Formal\nWhere are you from? | *I\'m from Brazil. | I\'m fine.</pre>',
+  vf: 'Uma afirmação por linha, depois <code>| V</code> (verdadeiro) ou <code>| F</code> (falso).<pre>"Good night" é usado ao chegar. | F</pre>',
+  digitar: 'Use <code>___</code> no lugar da lacuna. Depois as respostas aceitas (separe alternativas com <code>/</code>) e, se quiser, uma dica.<pre>She ___ Japanese. | is | ela\nHe ___ Italian. | isn\'t / is not</pre>',
+  ouvir: 'O sistema FALA o texto e o aluno escolhe a resposta. Marque a certa com <code>*</code>.<pre>How\'s it going? | *Pretty good, thanks. | I\'m from Brazil.</pre>',
+  ditado: 'O sistema fala o texto e o aluno escreve. Para soletrar, separe as letras com vírgula e coloque a palavra depois do <code>|</code>.<pre>Where are you from?\nB, R, A, Z, I, L | Brazil</pre>',
+  falar: 'Uma frase por linha. O aluno fala no microfone. Depois do <code>|</code>, a tradução (opcional).<pre>Nice to meet you. | Prazer em conhecer você.</pre>',
+  ordenar: 'Uma frase por linha. O sistema embaralha as palavras. Depois do <code>|</code>, a tradução (opcional).<pre>Where are you from? | De onde você é?</pre>',
+  ligar: 'Um par por linha, separado por <code>=</code>. O aluno arrasta o lado direito até o esquerdo.<pre>Brazil = Brazilian\nJapan = Japanese</pre>',
+  video: 'Na 1ª linha, o link do YouTube ou do Google Drive. Nas outras, perguntas no formato de múltipla escolha.<pre>https://www.youtube.com/watch?v=XXXXXXXXXXX\nA person from Brazil is... | *Brazilian | Brazilish</pre>',
+  memoria: 'Um par por linha, separado por <code>=</code> (até 10 pares).<pre>Brazil = Portuguese\nFrance = French</pre>',
+  forca: 'Uma palavra por linha e, depois do <code>|</code>, a dica.<pre>BRAZILIAN | Quem nasce no Brasil</pre>',
+  embaralhar: 'Uma palavra por linha e, depois do <code>|</code>, a dica.<pre>hello | Olá</pre>',
+  caca: 'Uma palavra por linha (até 10, sem espaços) e, depois do <code>|</code>, a dica que aparece embaixo da grade.<pre>BRAZIL | Brasil\nJAPAN | Japão</pre>',
+  baloes: 'Um par por linha: o que aparece em cima <code>=</code> a resposta certa (que fica num balão). As outras respostas viram os balões errados.<pre>Olá = Hello\nTchau = Goodbye</pre>',
+  relampago: 'Igual à múltipla escolha, mas com 10 segundos por pergunta. Marque a certa com <code>*</code>.<pre>She ___ from Japan. | *is | am | are</pre>',
+  compreensao: 'Na 1ª linha, <code>TEXTO:</code> e o texto que o sistema vai ler. Nas outras, as perguntas no formato de múltipla escolha.<pre>TEXTO: Hi! My name is Carlos. I am from Mexico.\nWhere is Carlos from? | *Mexico | Spain | Brazil</pre>',
+  leitura: 'Uma frase por linha para o aluno ler em voz alta (o sistema grava e corrige palavra por palavra). Depois do <code>|</code>, a tradução (opcional).<pre>My name is Emily. | Meu nome é Emily.</pre>',
+  dialogo: 'Uma fala do sistema por linha, depois as respostas aceitas (separe com <code>/</code>; use <code>*</code> para “qualquer coisa”) e a dica. Use <code>{resp}</code> para repetir o que o aluno disse (ex.: o nome).<pre>What\'s your name? | my name is * / i\'m * | Diga: My name is...\nNice to meet you, {resp}! | </pre>'
+};
+function abaAtiv() {
+  var c = $('#conteudoProf');
+  var unidades = {};
+  PROF.atividades.forEach(function (a) { if (!FILTRO_ATIV.modulo || a.modulo === FILTRO_ATIV.modulo) unidades[a.unidade] = 1; });
+  var lista = PROF.atividades.filter(function (a) { return (!FILTRO_ATIV.modulo || a.modulo === FILTRO_ATIV.modulo) && (!FILTRO_ATIV.unidade || a.unidade === FILTRO_ATIV.unidade); })
+    .sort(function (a, b) { return a.modulo.localeCompare(b.modulo) || a.unidade.localeCompare(b.unidade, 'pt', { numeric: true }) || a.ordem - b.ordem; });
+  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><div class="campo"><label>Módulo</label><select id="faM">' + opcoesModulo(FILTRO_ATIV.modulo, true) + '</select></div>' +
+    '<div class="campo"><label>Unidade</label><select id="faU"><option value="">Todas</option>' + Object.keys(unidades).sort(function (a, b) { return a.localeCompare(b, 'pt', { numeric: true }); }).map(function (u) { return '<option' + (u === FILTRO_ATIV.unidade ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select></div>' +
+    '<button class="btn laranja" id="faNova">+ Nova atividade</button></div>' +
+    (lista.length ? lista.map(function (a) {
+      var t = infoTipo(a.tipo);
+      return '<div class="card-lista"><div class="ic" style="background:' + t.cor + '">' + t.ic + '</div><div class="tx"><b>' + esc(a.titulo) + (a.ativa ? '' : ' <span class="etiqueta et-vermelho">inativa</span>') + '</b><small>' + esc(a.modulo) + ' · Unit ' + esc(a.unidade) + ' · ' + t.nome + '</small></div>' +
+        '<button class="btn verde peq" data-tst="' + a.id + '">▶ Testar</button><button class="btn claro peq" data-ed="' + a.id + '">Editar</button><button class="btn branco peq" data-ex="' + a.id + '">🗑</button></div>';
+    }).join('') : '<p>Nenhuma atividade encontrada.</p>') + '</div>';
+  $('#faM').onchange = function () { FILTRO_ATIV.modulo = this.value; FILTRO_ATIV.unidade = ''; abaAtiv(); };
+  $('#faU').onchange = function () { FILTRO_ATIV.unidade = this.value; abaAtiv(); };
+  $('#faNova').onclick = function () { formAtiv(null); };
+  function achar(id) { return PROF.atividades.filter(function (a) { return a.id === id; })[0]; }
+  $$('[data-tst]').forEach(function (b) { b.onclick = function () { jogar(achar(b.dataset.tst), { preview: true }); }; });
+  $$('[data-ed]').forEach(function (b) { b.onclick = function () { formAtiv(achar(b.dataset.ed)); }; });
+  $$('[data-ex]').forEach(function (b) { b.onclick = function () { if (confirm('Excluir esta atividade?')) call('prof_excluirAtividade', { id: b.dataset.ex }).then(function () { telaProf('ativ'); }).catch(falhou); }; });
+}
+function formAtiv(a) {
+  var tipo = a ? a.tipo : 'escolha';
+  modal(a ? 'Editar atividade' : 'Nova atividade',
+    '<div class="grade2"><div class="campo"><label>Módulo</label><select id="fmM">' + opcoesModulo(a ? a.modulo : (FILTRO_ATIV.modulo || 'Turning Point 1')) + '</select></div>' +
+    '<div class="campo"><label>Unidade (ex.: 1 - Around the World)</label><input id="fmU" value="' + esc(a ? a.unidade : (FILTRO_ATIV.unidade || '')) + '"></div>' +
+    '<div class="campo"><label>Tipo</label><select id="fmTp">' + PROF.tipos.map(function (t) { return '<option value="' + t + '"' + (t === tipo ? ' selected' : '') + '>' + infoTipo(t).ic + ' ' + infoTipo(t).nome + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><label>Ordem na unidade</label><input id="fmO" type="number" value="' + (a ? a.ordem : 1) + '"></div></div>' +
+    '<div class="campo"><label>Título</label><input id="fmT" value="' + esc(a ? a.titulo : '') + '"></div>' +
+    '<div class="campo"><label>Instrução para o aluno</label><input id="fmI" value="' + esc(a ? a.instrucao : '') + '"></div>' +
+    '<div class="ajuda" id="fmAj"></div>' +
+    '<div class="campo"><label>Conteúdo</label><textarea id="fmC">' + esc(a ? a.conteudo : '') + '</textarea></div>' +
+    '<div class="campo"><label><input type="checkbox" id="fmA"' + (!a || a.ativa ? ' checked' : '') + '> Atividade ativa</label></div>' +
+    '<div class="acoes"><button class="btn verde" id="fmTeste">▶ Testar antes de salvar</button><button class="btn laranja" id="fmOk">Salvar atividade</button></div>', true);
+  function ajuda() { $('#fmAj').innerHTML = '<b>Como escrever:</b> ' + AJUDA_TIPOS[$('#fmTp').value]; }
+  $('#fmTp').onchange = ajuda; ajuda();
+  function dados() { return { id: a ? a.id : '', modulo: $('#fmM').value, unidade: $('#fmU').value.trim(), ordem: $('#fmO').value, tipo: $('#fmTp').value, titulo: $('#fmT').value.trim(), instrucao: $('#fmI').value.trim(), conteudo: $('#fmC').value, ativa: $('#fmA').checked }; }
+  $('#fmTeste').onclick = function () {
+    var d = dados(); var copia = { id: 'TESTE', tipo: d.tipo, titulo: d.titulo || 'Teste', instrucao: d.instrucao, conteudo: d.conteudo };
+    // abre o teste em uma janela própria por cima do formulário
+    var guard = $('#modal'); guard.style.display = 'none';
+    jogarPorCima(copia, function () { guard.style.display = ''; });
+  };
+  $('#fmOk').onclick = function () {
+    var d = dados(); if (!d.unidade) return aviso('Informe a unidade.');
+    call('prof_salvarAtividade', d).then(function () { fecharModal(); aviso('Atividade salva!'); FILTRO_ATIV.modulo = d.modulo; FILTRO_ATIV.unidade = d.unidade; telaProf('ativ'); }).catch(falhou);
+  };
+}
+function jogarPorCima(a, aoFechar) {
+  var orig = $('#modal'); orig.id = 'modalGuardado';
+  jogar(a, { preview: true });
+  var novo = $('#modal');
+  var obs = new MutationObserver(function () {
+    if (!document.body.contains(novo)) { obs.disconnect(); var g = $('#modalGuardado'); if (g) { g.id = 'modal'; } aoFechar(); }
+  });
+  obs.observe(document.body, { childList: true });
+}
+
+/* --- alunos --- */
+function abaAlunos() {
+  var c = $('#conteudoProf');
+  var lista = PROF.alunos.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><div class="campo"><label>Buscar</label><input id="alBusca" placeholder="Nome ou usuário"></div><button class="btn laranja" id="alNovo">+ Novo aluno</button></div>' +
+    '<div class="tab-scroll"><table class="tabela" id="alTab"><tr><th>Nome</th><th>Usuário</th><th>Módulo</th><th>E-mails</th><th>Situação</th><th></th></tr>' + lista.map(function (a) {
+      return '<tr data-busca="' + esc((a.nome + ' ' + a.usuario).toLowerCase()) + '"><td><b>' + esc(a.nome) + '</b></td><td>' + esc(a.usuario) + '</td><td>' + esc(a.modulo) + '</td><td style="font-size:13px">' + esc(a.emailAluno || '-') + '<br>' + esc(a.emailResp ? (a.nomeResp ? a.nomeResp + ': ' : 'Resp.: ') + a.emailResp : '') + '</td>' +
+        '<td>' + (a.ativo ? '<span class="etiqueta et-verde">Ativo</span>' : '<span class="etiqueta et-vermelho">Inativo</span>') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn claro peq" data-ed="' + a.id + '">Editar</button> <button class="btn branco peq" data-ex="' + a.id + '">🗑</button></td></tr>';
+    }).join('') + '</table></div>' + (lista.length ? '' : '<p>Nenhum aluno cadastrado ainda.</p>') + '</div>';
+  $('#alBusca').oninput = function () { var q = this.value.toLowerCase(); $$('#alTab tr[data-busca]').forEach(function (tr) { tr.style.display = tr.dataset.busca.indexOf(q) >= 0 ? '' : 'none'; }); };
+  $('#alNovo').onclick = function () { formAluno(null); };
+  $$('[data-ed]').forEach(function (b) { b.onclick = function () { formAluno(PROF.alunos.filter(function (a) { return a.id === b.dataset.ed; })[0]); }; });
+  $$('[data-ex]').forEach(function (b) { b.onclick = function () { if (confirm('Excluir este aluno? (Para só bloquear o acesso, edite e desmarque "Ativo".)')) call('prof_excluirAluno', { id: b.dataset.ex }).then(function () { telaProf('alunos'); }).catch(falhou); }; });
+}
+function sugerirUsuario(nome) {
+  var p = String(nome).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, '').trim().split(/\s+/);
+  return p.length > 1 ? p[0] + '.' + p[p.length - 1] : (p[0] || '');
+}
+function formAluno(a) {
+  modal(a ? 'Editar aluno' : 'Novo aluno',
+    '<div class="grade2"><div class="campo"><label>Nome completo</label><input id="faN" value="' + esc(a ? a.nome : '') + '"></div>' +
+    '<div class="campo"><label>Módulo</label><select id="faMd">' + opcoesModulo(a ? a.modulo : 'Turning Point 1') + '</select></div>' +
+    '<div class="campo"><label>Usuário (para entrar)</label><input id="faUs" autocapitalize="none" value="' + esc(a ? a.usuario : '') + '"></div>' +
+    '<div class="campo"><label>' + (a ? 'Nova senha (deixe em branco para manter)' : 'Senha') + '</label><input id="faS" value=""></div>' +
+    '<div class="campo"><label>E-mail do aluno</label><input id="faEA" type="email" value="' + esc(a ? a.emailAluno : '') + '"></div><div></div>' +
+    '<div class="campo"><label>Nome do responsável</label><input id="faNR" value="' + esc(a ? a.nomeResp : '') + '"></div>' +
+    '<div class="campo"><label>E-mail do responsável</label><input id="faER" type="email" value="' + esc(a ? a.emailResp : '') + '"></div>' +
+    '<div class="campo"><label>WhatsApp do aluno (com DDD)</label><input id="faTA" inputmode="tel" placeholder="31 99999-9999" value="' + esc(a ? a.telAluno || '' : '') + '"></div>' +
+    '<div class="campo"><label>WhatsApp do responsável (com DDD)</label><input id="faTR" inputmode="tel" placeholder="31 99999-9999" value="' + esc(a ? a.telResp || '' : '') + '"></div></div>' +
+    '<div class="campo"><label><input type="checkbox" id="faAt"' + (!a || a.ativo ? ' checked' : '') + '> Aluno ativo (pode entrar na plataforma)</label></div>' +
+    '<div class="acoes"><button class="btn laranja grande" id="faOk">Salvar aluno</button></div>');
+  if (!a) $('#faN').oninput = function () { $('#faUs').value = sugerirUsuario(this.value); };
+  $('#faOk').onclick = function () {
+    var d = { id: a ? a.id : '', nome: $('#faN').value.trim(), modulo: $('#faMd').value, usuario: $('#faUs').value.trim(), senha: $('#faS').value.trim(), emailAluno: $('#faEA').value.trim(), nomeResp: $('#faNR').value.trim(), emailResp: $('#faER').value.trim(), telAluno: $('#faTA').value.trim(), telResp: $('#faTR').value.trim(), ativo: $('#faAt').checked };
+    call('prof_salvarAluno', d).then(function () {
+      fecharModal();
+      if (d.senha) modal('Aluno salvo ✔', '<p>Passe estes dados para o aluno:</p><div class="ajuda" style="font-size:17px"><b>Usuário:</b> ' + esc(d.usuario.toLowerCase()) + '<br><b>Senha:</b> ' + esc(d.senha) + (PROF.config.URL_SITE ? '<br><b>Site:</b> ' + esc(PROF.config.URL_SITE) : '') + '</div><div class="acoes"><button class="btn laranja" onclick="fecharModal()">OK</button></div>');
+      else aviso('Aluno salvo!');
+      telaProf('alunos');
+    }).catch(falhou);
+  };
+}
+
+/* --- e-mails --- */
+function desenharProf() {
+  var abas = [['acomp', '📊 Acompanhamento'], ['rel', '📈 Relatórios'], ['lib', '📅 Liberações'], ['ativ', '🧩 Atividades'], ['alunos', '👩‍🎓 Alunos'], ['emails', '✉️ E-mails e WhatsApp'], ['config', '⚙️ Configurações']];
+  $('#app').innerHTML = topo() + '<div class="pagina"><div class="abas">' + abas.map(function (a) { return '<button data-a="' + a[0] + '" class="' + (ABA_PROF === a[0] ? 'ativa' : '') + '">' + a[1] + '</button>'; }).join('') + '</div><div id="conteudoProf"></div></div>';
+  $$('.abas button').forEach(function (b) { b.onclick = function () { ABA_PROF = b.dataset.a; desenharProf(); }; });
+  VOLTAR_FN = ABA_PROF === 'acomp' ? null : function () { ABA_PROF = 'acomp'; desenharProf(); };
+  ({ acomp: abaAcomp, rel: abaRel, lib: abaLib, ativ: abaAtiv, alunos: abaAlunos, emails: abaEmails, config: abaConfig })[ABA_PROF]();
+}
+var MODELOS_CACHE = null;
+function carregarModelos() {
+  if (MODELOS_CACHE) return Promise.resolve(MODELOS_CACHE);
+  return call('prof_modelos', {}, true).then(function (m) { MODELOS_CACHE = m; return m; });
+}
+var NOME_MODELO = { LEMBRETE_1: 'Lembrete do meio da semana', LEMBRETE_2: 'Lembrete de sexta', ULTIMO_AVISO: 'Último aviso', CONCLUIU: 'Parabéns (concluiu)', RELATORIO_FINAL: 'Relatório final' };
+function abrirWhats(tel, texto) {
+  var url = 'https://wa.me/' + (tel || '') + '?text=' + encodeURIComponent(texto);
+  window.open(url, '_blank');
+}
+function janelaWhats(libId, alunoId, modelo) {
+  call('prof_whats', { liberacao: libId, aluno: alunoId, modelo: modelo }).then(function (w) {
+    modal('WhatsApp - ' + w.nome,
+      '<div class="ajuda">Confira a mensagem, ajuste se quiser e escolha para quem enviar. O WhatsApp (ou WhatsApp Web) abre com a mensagem pronta; é só clicar em enviar. Se usar o Botconversa, copie o texto e cole na conversa do contato.</div>' +
+      '<div class="campo"><label>Mensagem</label><textarea id="wTx" style="min-height:220px;font-family:inherit">' + esc(w.texto) + '</textarea></div>' +
+      '<div class="acoes">' +
+      (w.telAluno ? '<button class="btn verde" id="wAl">📱 Enviar para o aluno</button>' : '') +
+      (w.telResp ? '<button class="btn verde" id="wRe">📱 Enviar para ' + esc(w.nomeResp || 'o responsável') + '</button>' : '') +
+      '<button class="btn claro" id="wCp">📋 Copiar texto</button></div>' +
+      (!w.telAluno && !w.telResp ? '<p class="dica">Este aluno não tem telefone cadastrado. Cadastre em Alunos &gt; Editar.</p>' : ''), true);
+    if ($('#wAl')) $('#wAl').onclick = function () { abrirWhats(w.telAluno, $('#wTx').value); };
+    if ($('#wRe')) $('#wRe').onclick = function () { abrirWhats(w.telResp, $('#wTx').value); };
+    $('#wCp').onclick = function () { var t = $('#wTx'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } aviso('Texto copiado!'); };
+  }).catch(falhou);
+}
+
+/* --- acompanhamento --- */
+function abaAcomp() {
+  var c = $('#conteudoProf');
+  var libs = PROF.liberacoes.slice().sort(function (a, b) { return new Date(b.inicio) - new Date(a.inicio); });
+  if (!libs.length) { c.innerHTML = '<div class="vazio"><div class="em">📅</div><h3>Nenhuma liberação ainda</h3><p>Vá em <b>Liberações</b> para liberar as atividades da semana.</p></div>'; return; }
+  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><div class="campo"><label>Liberação</label><select id="acLib">' +
+    libs.map(function (l) { return '<option value="' + l.id + '">' + esc(l.titulo) + ' · ' + esc(l.modulo) + ' · ' + dataBR(l.inicio) + ' a ' + dataBR(l.prazo) + '</option>'; }).join('') +
+    '</select></div></div>' +
+    '<div class="linha-ferr"><div class="campo"><label>Enviar agora (manual / antecipado)</label><select id="acMod"></select></div>' +
+    '<div class="campo"><label>Para quem</label><select id="acQuem"><option value="PENDENTES">Quem ainda não concluiu</option><option value="TODOS">Todos da liberação</option><option value="SEL">Só os marcados abaixo</option></select></div>' +
+    '<button class="btn laranja" id="acEnviar">✉️ Enviar e-mail agora</button></div><div id="acTab"></div></div>';
+  carregarModelos().then(function (ms) {
+    $('#acMod').innerHTML = ms.map(function (m) { return '<option value="' + m.tipo + '">' + esc(m.nome) + '</option>'; }).join('');
+  });
+  function carregar() {
+    call('prof_acompanhamento', { id: $('#acLib').value }).then(function (r) {
+      var l = r[0]; if (!l) return;
+      var comp = l.alunos.filter(function (a) { return a.total && a.feitas >= a.total; }).length;
+      var html = '<p style="margin-top:0;font-weight:700;color:var(--cinza)">' + comp + ' de ' + l.alunos.length + ' alunos concluíram · Relatório final: ' + (String(l.relatorio).indexOf('GERADO') === 0 ? '✔ ' + esc(l.relatorio) : 'automático depois do prazo (' + dataBR(l.prazo) + ')') + '</p>';
+      if (!l.alunos.length) html += '<p>Nenhum aluno nesta liberação.</p>';
+      else html += '<div class="tab-scroll"><table class="tabela"><tr><th><input type="checkbox" id="acTodos"></th><th>Aluno</th><th>Progresso</th><th>Média</th><th></th></tr>' + l.alunos.map(function (a) {
+        var pct = a.total ? Math.round(a.feitas / a.total * 100) : 0;
+        return '<tr><td><input type="checkbox" class="acSel" value="' + a.id + '"></td><td><b>' + esc(a.nome) + '</b><div class="detalhe-itens">' + a.itens.map(function (i) { return '<span>' + (i.feito ? '✅' : '⬜') + ' ' + esc(i.titulo) + (i.feito ? ' (' + i.nota + '%)' : '') + '</span>'; }).join('') + '</div></td>' +
+          '<td style="white-space:nowrap"><span class="mini-barra ' + (pct === 100 ? 'ok' : '') + '"><div style="width:' + pct + '%"></div></span>' + a.feitas + '/' + a.total + '</td>' +
+          '<td><b>' + (a.media === null ? '-' : a.media + '%') + '</b></td>' +
+          '<td style="white-space:nowrap"><button class="btn claro peq" data-prev="' + a.id + '">✉️ Prévia</button> <button class="btn verde peq" data-wz="' + a.id + '">📱 WhatsApp</button> <button class="btn branco peq" data-ra="' + a.id + '">📊</button></td></tr>';
+      }).join('') + '</table></div>';
+      $('#acTab').innerHTML = html;
+      if ($('#acTodos')) $('#acTodos').onchange = function () { var v = this.checked; $$('.acSel').forEach(function (x) { x.checked = v; }); };
+      $$('[data-prev]').forEach(function (b) {
+        b.onclick = function () {
+          call('prof_previaEmail', { liberacao: l.id, aluno: b.dataset.prev, modelo: $('#acMod').value }).then(function (m) {
+            modal('Prévia: ' + (NOME_MODELO[$('#acMod').value] || ''), '<p><b>Para:</b> ' + esc(m.para || '(sem e-mail cadastrado)') + '<br><b>Assunto:</b> ' + esc(m.assunto) + '</p><div style="border:2px solid var(--borda);border-radius:12px;padding:10px">' + m.html + '</div>' +
+              '<div class="acoes"><button class="btn laranja" id="pvEnv">Enviar este e-mail agora</button></div>', true);
+            $('#pvEnv').onclick = function () { enviarAgora(l.id, b.dataset.prev, $('#acMod').value); };
+          }).catch(falhou);
+        };
+      });
+      $$('[data-wz]').forEach(function (b) { b.onclick = function () { janelaWhats(l.id, b.dataset.wz, $('#acMod').value); }; });
+      $$('[data-ra]').forEach(function (b) { b.onclick = function () { verRelatorioAluno(b.dataset.ra); }; });
+    }).catch(falhou);
+  }
+  function enviarAgora(lib, alunos, modelo) {
+    call('prof_enviarManual', { liberacao: lib, alunos: alunos, modelo: modelo }).then(function (r) {
+      fecharModal();
+      aviso(r.gerados + ' e-mail(s) enviados para a fila' + (r.modo === 'ESTA_CONTA' ? ' e enviados agora.' : '; a conta remetente envia em até 10 minutos.') + (r.semEmail.length ? ' Sem e-mail: ' + r.semEmail.join(', ') : ''));
+    }).catch(falhou);
+  }
+  $('#acLib').onchange = carregar;
+  $('#acEnviar').onclick = function () {
+    var q = $('#acQuem').value, alunos = q;
+    if (q === 'SEL') { alunos = $$('.acSel:checked').map(function (x) { return x.value; }).join(','); if (!alunos) return aviso('Marque os alunos na tabela.'); }
+    var nome = $('#acMod').selectedOptions[0].textContent;
+    modal('Confirmar envio', '<p>Enviar o e-mail <b>' + esc(nome) + '</b> para <b>' + esc($('#acQuem').selectedOptions[0].textContent.toLowerCase()) + '</b>?</p><div class="acoes"><button class="btn branco" onclick="fecharModal()">Cancelar</button><button class="btn laranja" id="cfEnv">Sim, enviar</button></div>');
+    $('#cfEnv').onclick = function () { enviarAgora($('#acLib').value, alunos, $('#acMod').value); };
+  };
+  carregar();
+}
+
+/* --- relatórios do professor --- */
+var REL_SUB = 'geral', REL_MOD = '', REL_DADOS = null, REL_ORD = { campo: 'nome', asc: true };
+function abaRel() {
+  var c = $('#conteudoProf');
+  c.innerHTML = '<div class="linha-ferr"><div class="campo"><label>Módulo</label><select id="rlMod">' + opcoesModulo(REL_MOD, true) + '</select></div>' +
+    '<button class="btn claro" id="rlCsvA">⬇ Planilha de alunos (CSV)</button><button class="btn claro" id="rlCsvT">⬇ Planilha de atividades (CSV)</button></div>' +
+    '<div class="subabas">' + [['geral', 'Visão geral'], ['alunos', 'Alunos'], ['ativ', 'Atividades'], ['semanas', 'Semanas'], ['hab', 'Habilidades e unidades']].map(function (x) { return '<button data-s="' + x[0] + '" class="' + (REL_SUB === x[0] ? 'ativa' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div id="rlCorpo">Carregando...</div>';
+  $('#rlMod').onchange = function () { REL_MOD = this.value; REL_DADOS = null; abaRel(); };
+  $$('.subabas button').forEach(function (b) { b.onclick = function () { REL_SUB = b.dataset.s; abaRel(); }; });
+  $('#rlCsvA').onclick = function () { if (REL_DADOS) baixarCsv('alunos.csv', ['Aluno', 'Módulo', 'Liberadas', 'Feitas', 'Conclusão %', 'Média %', 'Estrelas', 'Minutos', 'Tentativas', 'No prazo %', 'Atrasadas', 'Vencidas sem fazer', 'Última atividade', 'Dias sem estudar'],
+    REL_DADOS.alunos.map(function (a) { return [a.nome, a.modulo, a.liberadas, a.feitas, a.conclusao, a.media, a.estrelas, a.minutos, a.tentativas, a.pontualidade, a.atrasadas, a.vencidasSemFazer, dataBR(a.ultima), a.diasSemEstudar]; })); };
+  $('#rlCsvT').onclick = function () { if (REL_DADOS) baixarCsv('atividades.csv', ['Atividade', 'Tipo', 'Unidade', 'Liberada para', 'Feitas', 'Conclusão %', 'Média %', 'Tentativas (média)', 'Minutos (média)', 'Erros mais comuns'],
+    REL_DADOS.atividades.map(function (a) { return [a.titulo, infoTipo(a.tipo).nome, a.unidade, a.liberadas, a.feitas, a.conclusao, a.media, a.tentativas, a.minutos, a.erros.map(function (e) { return e.item + ' (' + e.vezes + ')'; }).join(' | ')]; })); };
+  if (REL_DADOS) return desenharRel();
+  call('prof_relatorios', { modulo: REL_MOD }).then(function (d) { REL_DADOS = d; desenharRel(); }).catch(falhou);
+}
+function baixarCsv(nome, cab, linhasCsv) {
+  var t = [cab].concat(linhasCsv).map(function (l) { return l.map(function (v) { v = v === null || v === undefined ? '' : String(v); return '"' + v.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv;charset=utf-8' })); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+}
+function desenharRel() {
+  var d = REL_DADOS, el = $('#rlCorpo'), G = d.geral, html = '';
+  if (REL_SUB === 'geral') {
+    html = '<div class="kpis">' +
+      '<div class="kpi"><div class="v">' + G.alunos + '</div><div class="r">alunos ativos</div></div>' +
+      '<div class="kpi"><div class="v">' + G.conclusao + '%</div><div class="r">das atividades liberadas foram feitas</div></div>' +
+      '<div class="kpi"><div class="v" style="color:' + corNota(G.media) + '">' + (G.media === null ? '-' : G.media + '%') + '</div><div class="r">nota média da turma</div></div>' +
+      '<div class="kpi"><div class="v" style="color:var(--verde)">' + G.emDia + '</div><div class="r">alunos em dia</div></div>' +
+      '<div class="kpi"><div class="v" style="color:var(--vermelho)">' + G.atrasados + '</div><div class="r">alunos com atividades vencidas</div></div>' +
+      '<div class="kpi"><div class="v">' + G.semAcesso7 + '</div><div class="r">sem estudar há 7+ dias</div></div>' +
+      '<div class="kpi"><div class="v">' + G.atividadesFeitas + '</div><div class="r">atividades feitas</div></div>' +
+      '<div class="kpi"><div class="v">' + minutosTx(G.minutos) + '</div><div class="r">tempo total de estudo</div></div></div>';
+    var risco = d.alunos.filter(function (a) { return a.vencidasSemFazer > 0 || (a.diasSemEstudar !== null && a.diasSemEstudar >= 7) || (a.media !== null && a.media < 60); })
+      .sort(function (a, b) { return b.vencidasSemFazer - a.vencidasSemFazer; });
+    html += '<div class="caixa"><h3>⚠️ Alunos que precisam de atenção</h3>' + (risco.length ? '<div class="tab-scroll"><table class="tabela"><tr><th>Aluno</th><th>Vencidas sem fazer</th><th>Média</th><th>Dias sem estudar</th><th></th></tr>' + risco.map(function (a) {
+      return '<tr><td><b>' + esc(a.nome) + '</b></td><td>' + a.vencidasSemFazer + '</td><td style="color:' + corNota(a.media) + ';font-weight:800">' + (a.media === null ? '-' : a.media + '%') + '</td><td>' + (a.diasSemEstudar === null ? 'nunca estudou' : a.diasSemEstudar) + '</td><td><button class="btn claro peq" data-ra="' + a.id + '">Ver relatório</button></td></tr>';
+    }).join('') + '</table></div>' : '<p>Nenhum aluno em situação de risco. 🎉</p>') + '</div>';
+    var top = d.alunos.filter(function (a) { return a.feitas; }).sort(function (a, b) { return (b.estrelas - a.estrelas) || ((b.media || 0) - (a.media || 0)); }).slice(0, 10);
+    html += '<div class="caixa"><h3>🏆 Ranking de estrelas</h3>' + (top.length ? top.map(function (a, k) { return '<div class="card-lista"><div class="ic" style="background:var(--laranjac)">' + (['🥇', '🥈', '🥉'][k] || (k + 1) + 'º') + '</div><div class="tx"><b>' + esc(a.nome) + '</b><small>★ ' + a.estrelas + ' · média ' + (a.media === null ? '-' : a.media + '%') + ' · ' + a.feitas + ' atividades</small></div></div>'; }).join('') : '<p>Sem dados ainda.</p>') + '</div>';
+  } else if (REL_SUB === 'alunos') {
+    var campos = [['nome', 'Aluno'], ['conclusao', 'Conclusão'], ['media', 'Média'], ['estrelas', 'Estrelas'], ['pontualidade', 'No prazo'], ['vencidasSemFazer', 'Vencidas'], ['minutos', 'Tempo'], ['diasSemEstudar', 'Dias sem estudar']];
+    var lista = d.alunos.slice().sort(function (a, b) { var x = a[REL_ORD.campo], y = b[REL_ORD.campo]; if (x === null) x = -1; if (y === null) y = -1; var r = typeof x === 'string' ? x.localeCompare(y) : x - y; return REL_ORD.asc ? r : -r; });
+    html = '<div class="caixa"><p class="dica" style="text-align:left">Clique no título da coluna para ordenar e no aluno para ver o relatório completo.</p><div class="tab-scroll"><table class="tabela"><tr>' + campos.map(function (c) { return '<th class="ord" data-o="' + c[0] + '">' + c[1] + (REL_ORD.campo === c[0] ? (REL_ORD.asc ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr>' + lista.map(function (a) {
+      return '<tr><td><a href="#" data-ra="' + a.id + '"><b>' + esc(a.nome) + '</b></a><div class="dica" style="text-align:left;margin:0">' + esc(a.modulo) + '</div></td><td><span class="mini-barra ' + (a.conclusao === 100 ? 'ok' : '') + '"><div style="width:' + a.conclusao + '%"></div></span>' + a.feitas + '/' + a.liberadas + '</td>' +
+        '<td style="color:' + corNota(a.media) + ';font-weight:800">' + (a.media === null ? '-' : a.media + '%') + '</td><td>★ ' + a.estrelas + '</td><td>' + (a.pontualidade === null ? '-' : a.pontualidade + '%') + '</td><td>' + (a.vencidasSemFazer ? '<b style="color:var(--vermelho)">' + a.vencidasSemFazer + '</b>' : '0') + '</td><td>' + minutosTx(a.minutos) + '</td><td>' + (a.diasSemEstudar === null ? '-' : a.diasSemEstudar) + '</td></tr>';
+    }).join('') + '</table></div></div>';
+  } else if (REL_SUB === 'ativ') {
+    var at = d.atividades.slice().sort(function (a, b) { return (a.media === null ? 999 : a.media) - (b.media === null ? 999 : b.media); });
+    html = '<div class="caixa"><p class="dica" style="text-align:left">Ordenado da mais difícil (menor média) para a mais fácil. Use para saber o que revisar em sala.</p><div class="tab-scroll"><table class="tabela"><tr><th>Atividade</th><th>Unidade</th><th>Feitas</th><th>Média</th><th>Tentativas</th><th>Tempo médio</th><th>Erros mais comuns</th></tr>' + at.map(function (a) {
+      return '<tr><td>' + infoTipo(a.tipo).ic + ' <b>' + esc(a.titulo) + '</b></td><td>' + numUnid(a.unidade) + '</td><td>' + a.feitas + '/' + a.liberadas + ' (' + a.conclusao + '%)</td><td style="color:' + corNota(a.media) + ';font-weight:800">' + (a.media === null ? '-' : a.media + '%') + '</td><td>' + a.tentativas + '</td><td>' + a.minutos + ' min</td><td class="detalhe-itens">' + a.erros.map(function (e) { return esc(e.item) + ' <b>(' + e.vezes + ')</b>'; }).join('<br>') + '</td></tr>';
+    }).join('') + '</table></div></div>';
+  } else if (REL_SUB === 'semanas') {
+    html = '<div class="caixa"><div class="tab-scroll"><table class="tabela"><tr><th>Semana</th><th>Módulo</th><th>Período</th><th>Concluíram</th><th>Não fizeram nada</th><th>Média</th></tr>' + d.semanas.sort(function (a, b) { return new Date(b.inicio) - new Date(a.inicio); }).map(function (s) {
+      var pct = s.alunos ? Math.round(s.concluiram / s.alunos * 100) : 0;
+      return '<tr><td><b>' + esc(s.titulo) + '</b></td><td>' + esc(s.modulo) + '</td><td>' + dataBR(s.inicio) + ' a ' + dataBR(s.prazo) + '</td><td><span class="mini-barra ' + (pct === 100 ? 'ok' : '') + '"><div style="width:' + pct + '%"></div></span>' + s.concluiram + '/' + s.alunos + '</td><td>' + s.nenhuma + '</td><td style="color:' + corNota(s.media) + ';font-weight:800">' + (s.media === null ? '-' : s.media + '%') + '</td></tr>';
+    }).join('') + '</table></div></div>';
+  } else {
+    html = '<div class="grade2"><div class="caixa"><h3>🧠 Habilidades da turma</h3>' + barrasHtml(d.habilidades, function (h) { return h.habilidade; }, function (h) { return h.media; }) + '</div>' +
+      '<div class="caixa"><h3>📘 Unidades (média)</h3>' + barrasHtml(d.unidades, function (u) { return 'Unit ' + numUnid(u.unidade) + ' (' + u.conclusao + '% feitas)'; }, function (u) { return u.media; }) + '</div></div>';
+  }
+  el.innerHTML = html;
+  $$('[data-ra]', el).forEach(function (b) { b.onclick = function (e) { e.preventDefault(); verRelatorioAluno(b.dataset.ra); }; });
+  $$('th[data-o]', el).forEach(function (th) { th.onclick = function () { REL_ORD = { campo: th.dataset.o, asc: REL_ORD.campo === th.dataset.o ? !REL_ORD.asc : th.dataset.o === 'nome' }; desenharRel(); }; });
+}
+function verRelatorioAluno(id) {
+  call('prof_relatorioAluno', { id: id }).then(function (r) {
+    modal('Relatório: ' + r.aluno.nome + ' (' + r.aluno.modulo + ')', '<div id="rlAl"></div>', true);
+    $('#modal .modal').style.maxWidth = '1000px';
+    renderRelatorio(r, $('#rlAl'), true);
+  }).catch(falhou);
+}
+
+/* --- e-mails, modelos e WhatsApp --- */
+var VARS_EMAIL = '{aluno} {primeiro_nome} {responsavel} {titulo} {inicio} {prazo} {dias_restantes} {feitas} {total} {faltam} {media} {link} {escola}';
+function abaEmails() {
+  var c = $('#conteudoProf');
+  c.innerHTML = '<div class="caixa"><h3>Como funcionam os envios automáticos</h3><div class="ajuda">' +
+    '• Os <b>lembretes</b> vão só para quem <b>ainda não concluiu</b> a semana, no dia e hora escolhidos em cada modelo.<br>' +
+    '• O <b>Parabéns</b> vai <b>na hora</b> em que o aluno termina a última atividade da semana.<br>' +
+    '• O <b>Relatório final</b> vai depois do prazo para quem não concluiu.<br>' +
+    '• Você também pode enviar qualquer modelo <b>manualmente e antes da hora</b> em Acompanhamento, por e-mail ou WhatsApp.<br>' +
+    '• Variáveis que você pode usar no texto: <code>' + VARS_EMAIL + '</code></div></div><div id="emMods">Carregando modelos...</div>' +
+    '<div class="caixa"><h3>Fila de e-mails</h3><p style="color:var(--cinza);font-weight:600;margin-top:-6px">Conta de envio: <b>' + (PROF.config.MODO_ENVIO === 'ESTA_CONTA' ? 'esta conta (envio na hora)' : esc(PROF.config.EMAIL_RESPOSTA || 'conta remetente') + ' (a cada 10 minutos)') + '</b>. Uma conta Gmail manda até cerca de 100 destinatários por dia; o que passar disso sai no dia seguinte.</p><div id="emTab">Carregando...</div></div>';
+  MODELOS_CACHE = null;
+  carregarModelos().then(function (ms) {
+    $('#emMods').innerHTML = '<div class="caixa"><h3>Modelos de mensagem</h3>' + ms.map(function (m) {
+      var agenda = /^LEMBRETE|^ULTIMO/.test(m.tipo)
+        ? '<div class="campo"><label>Dia do envio</label><select data-k="dia">' + ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map(function (d, k) { return '<option value="' + k + '"' + (m.dia === k ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></div>'
+        : '<div class="campo"><label>Quando</label><input disabled value="' + (m.tipo === 'CONCLUIU' ? 'Na hora em que o aluno conclui' : 'Depois do prazo') + '"></div>';
+      var hora = m.tipo === 'CONCLUIU' ? '<div></div>' : '<div class="campo"><label>A partir de</label><select data-k="hora">' + Array.apply(null, Array(24)).map(function (x, h) { return '<option value="' + h + '"' + (m.hora === h ? ' selected' : '') + '>' + h + 'h</option>'; }).join('') + '</select></div>';
+      return '<div class="modelo-card" data-tipo="' + m.tipo + '"><h4>' + esc(m.nome) + '</h4><div class="grade2">' +
+        '<div class="campo"><label><input type="checkbox" data-k="ativo"' + (m.ativo ? ' checked' : '') + '> Envio automático ligado</label></div>' +
+        '<div class="campo"><label>Enviar para</label><select data-k="destino"><option value="AMBOS"' + (m.destino === 'AMBOS' ? ' selected' : '') + '>Aluno e responsável</option><option value="ALUNO"' + (m.destino === 'ALUNO' ? ' selected' : '') + '>Só o aluno</option><option value="RESPONSAVEL"' + (m.destino === 'RESPONSAVEL' ? ' selected' : '') + '>Só o responsável</option></select></div>' +
+        agenda + hora + '</div>' +
+        '<div class="campo"><label>Assunto</label><input data-k="assunto" value="' + esc(m.assunto) + '"></div>' +
+        '<div class="campo"><label>Texto (deixe uma linha em branco entre parágrafos)</label><textarea data-k="texto" style="min-height:150px;font-family:inherit">' + esc(m.texto) + '</textarea></div>' +
+        '<div class="campo"><label><input type="checkbox" data-k="rel"' + (m.incluirRelatorio ? ' checked' : '') + '> Incluir a tabela com o que foi feito e o que falta</label></div>' +
+        '<div class="acoes"><button class="btn laranja peq" data-salvar="' + m.tipo + '">Salvar modelo</button></div></div>';
+    }).join('') + '</div>';
+    $$('[data-salvar]').forEach(function (b) {
+      b.onclick = function () {
+        var card = b.closest('.modelo-card'), q = function (k) { return card.querySelector('[data-k="' + k + '"]'); };
+        call('prof_salvarModelo', { tipo: card.dataset.tipo, ativo: q('ativo').checked, destino: q('destino').value, assunto: q('assunto').value, texto: q('texto').value, incluirRelatorio: q('rel').checked, dia: q('dia') ? q('dia').value : '', hora: q('hora') ? q('hora').value : '' })
+          .then(function () { MODELOS_CACHE = null; aviso('Modelo salvo!'); }).catch(falhou);
+      };
+    });
+  }).catch(falhou);
+  call('prof_fila', {}, true).then(function (f) {
+    if (!f.length) { $('#emTab').innerHTML = '<p>Nenhum e-mail gerado ainda.</p>'; return; }
+    $('#emTab').innerHTML = '<div class="tab-scroll"><table class="tabela"><tr><th>Gerado</th><th>Tipo</th><th>Aluno</th><th>Para</th><th>Assunto</th><th>Situação</th><th></th></tr>' + f.map(function (e) {
+      var st = e.status === 'ENVIADO' ? '<span class="etiqueta et-verde">Enviado ' + dataBR(e.enviado) + '</span>' : e.status === 'ERRO' ? '<span class="etiqueta et-vermelho">Erro</span>' : '<span class="etiqueta et-laranja">Na fila</span>';
+      return '<tr><td>' + dataBR(e.criado) + '</td><td style="font-size:13px">' + esc(NOME_MODELO[String(e.tipo || '').replace('_MANUAL', '')] || e.tipo || '') + (/_MANUAL/.test(e.tipo) ? ' (manual)' : '') + '</td><td>' + esc(e.aluno) + '</td><td style="font-size:13px">' + esc(e.para) + '</td><td style="font-size:14px">' + esc(e.assunto) + '</td><td>' + st + (e.erro ? '<div style="font-size:12px;color:var(--vermelho)">' + esc(e.erro) + '</div>' : '') + '</td><td>' + (e.status === 'ERRO' ? '<button class="btn claro peq" data-re="' + e.id + '">Tentar de novo</button>' : '') + '</td></tr>';
+    }).join('') + '</table></div>';
+    $$('[data-re]').forEach(function (b) { b.onclick = function () { call('prof_reenviar', { id: b.dataset.re }).then(function () { aviso('Voltou para a fila.'); abaEmails(); }).catch(falhou); }; });
+  }).catch(falhou);
+}
+
+/* --- configurações --- */
+function abaConfig() {
+  var c = $('#conteudoProf'), k = PROF.config;
+  c.innerHTML = '<div class="caixa"><h3>Configurações</h3><div class="grade2">' +
+    '<div class="campo"><label>Nome da escola (aparece nos e-mails)</label><input id="cfN" value="' + esc(k.NOME_ESCOLA || '') + '"></div>' +
+    '<div class="campo"><label>Assinatura dos e-mails e WhatsApp</label><input id="cfA" value="' + esc(k.ASSINATURA || '') + '"></div>' +
+    '<div class="campo"><label>E-mail para resposta dos pais</label><input id="cfE" value="' + esc(k.EMAIL_RESPOSTA || '') + '"></div>' +
+    '<div class="campo"><label>Quem envia os e-mails</label><select id="cfM"><option value="REMETENTE">A conta remetente (cursodeinglesfutura), a cada 10 min</option><option value="ESTA_CONTA"' + (k.MODO_ENVIO === 'ESTA_CONTA' ? ' selected' : '') + '>Esta conta, na hora</option></select></div>' +
+    '<div class="campo" style="grid-column:1/-1"><label>Endereço da plataforma para os alunos (vai nos e-mails e no WhatsApp)</label><input id="cfU" value="' + esc(k.URL_SITE || '') + '"></div>' +
+    '<div class="campo" style="grid-column:1/-1"><label>Endereço novo da plataforma (GitHub Pages). Quando preenchido, o link antigo mostra um botão para o endereço novo.</label><input id="cfF" value="' + esc(k.URL_FRONT || '') + '"></div>' +
+    '<div class="campo"><label>Nova senha do professor (deixe em branco para manter)</label><input id="cfS" type="password"></div></div>' +
+    '<div class="acoes"><button class="btn laranja" id="cfOk">Salvar configurações</button></div></div>';
+  $('#cfOk').onclick = function () {
+    call('prof_salvarConfig', { NOME_ESCOLA: $('#cfN').value, ASSINATURA: $('#cfA').value, EMAIL_RESPOSTA: $('#cfE').value, MODO_ENVIO: $('#cfM').value, URL_SITE: $('#cfU').value, URL_FRONT: $('#cfF').value, novaSenha: $('#cfS').value })
+      .then(function () { aviso('Configurações salvas!'); telaProf('config'); }).catch(falhou);
+  };
+}
+
+/* ======================= INÍCIO ======================= */
+function iniciar() {
+  if (!S.token) return telaLogin();
+  if (S.tipo === 'prof') telaProf(); else telaAluno();
+}
+lerSessaoLocal();
+iniciar();
+</script>
+</body>
+</html>
