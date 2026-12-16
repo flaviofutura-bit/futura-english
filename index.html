@@ -1478,7 +1478,7 @@ function formLib(l) {
     '<div class="campo"><label>Prazo final</label><input type="date" id="flP" value="' + dataInput(l ? l.prazo : fim.toISOString()) + '"></div></div>' +
     '<div class="campo"><label>Para quem?</label><select id="flQuem"><option value="TODOS">Todos os alunos do módulo</option><option value="ESC"' + (selAlunos.length ? ' selected' : '') + '>Escolher alunos</option></select></div>' +
     '<div class="campo" id="flAlunosBox"><div class="lista-check" id="flAlunos"></div></div>' +
-    '<div class="caixa" style="background:var(--laranjac);box-shadow:none"><h3 style="margin-bottom:6px">⚡ Montar a semana automaticamente (com revisão)</h3>' +
+    '<div class="caixa" style="background:var(--laranjac);box-shadow:none"><h3 style="margin-bottom:6px">⚡ Semana com revisão contínua (unidade atual + todas as anteriores)</h3>' +
     '<p class="dica" style="text-align:left;margin:0 0 8px">Marca todas as atividades da unidade escolhida e sorteia algumas das unidades anteriores para revisar o conteúdo.</p>' +
     '<div class="linha-ferr" style="margin:0"><div class="campo"><label>Unidade da semana</label><select id="flUni"></select></div>' +
     '<div class="campo"><label>Revisão: atividades de cada unidade anterior</label><select id="flRev">' + [0, 1, 2, 3, 4, 5].map(function (n) { return '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
@@ -1503,10 +1503,21 @@ function formLib(l) {
   }
   $('#flM').onchange = desenharListas; $('#flQuem').onchange = desenharListas;
   desenharListas();
-  $('#flAuto').onclick = function () {
+  $('#flAuto').onclick = montarAuto;
+  if (!l) {
+    // sugere a próxima unidade ainda não liberada e já monta a semana como na tabela (unidade atual + todas as anteriores)
+    var jaLib = 0;
+    PROF.liberacoes.filter(function (x) { return x.modulo === $('#flM').value; }).forEach(function (x) {
+      x.atividades.split(',').forEach(function (id) { var a = PROF.atividades.filter(function (t) { return t.id === id; })[0]; if (a) jaLib = Math.max(jaLib, numUnid(a.unidade)); });
+    });
+    var opts = $$('#flUni option'), alvo = opts.filter(function (o) { return numUnid(o.value) === jaLib + 1; })[0] || opts[opts.length - 1];
+    if (alvo) { $('#flUni').value = alvo.value; setTimeout(montarAuto, 0); }
+  }
+  function montarAuto() {
     var u = $('#flUni').value, nU = numUnid(u), k = +$('#flRev').value;
     var ativs = PROF.atividades.filter(function (a) { return a.modulo === $('#flM').value && a.ativa; });
     var marcar = ativs.filter(function (a) { return a.unidade === u; }).map(function (a) { return a.id; });
+    // as atividades de revisão acumulada já misturam todas as unidades anteriores
     var anteriores = []; ativs.forEach(function (a) { if (numUnid(a.unidade) < nU && anteriores.indexOf(a.unidade) < 0) anteriores.push(a.unidade); });
     var preferidos = ['relampago', 'baloes', 'memoria', 'caca', 'forca', 'ouvir', 'dialogo', 'compreensao', 'escolha', 'ligar', 'digitar', 'ordenar', 'embaralhar', 'leitura', 'falar', 'ditado', 'vf'];
     anteriores.forEach(function (ua) {
@@ -1517,9 +1528,9 @@ function formLib(l) {
       esc2.forEach(function (a) { marcar.push(a.id); });
     });
     $$('#flAtiv input').forEach(function (x) { x.checked = marcar.indexOf(x.value) >= 0; });
-    if (!l) $('#flT').value = 'Unit ' + nU + (anteriores.length && k ? ' + revisão' : '');
-    aviso(marcar.length + ' atividades marcadas.');
-  };
+    if (!l) $('#flT').value = 'Unit ' + nU + (anteriores.length && k ? ' + revisão das Units ' + anteriores.map(numUnid).sort(function (a, b) { return b - a; }).join(', ') : '');
+    aviso(marcar.length + ' atividades marcadas (Unit ' + nU + (anteriores.length ? ' + revisão de ' + anteriores.length + ' unidade(s) anterior(es)' : '') + ').');
+  }
   $('#flOk').onclick = function () {
     var marc = $$('#flAtiv input:checked').map(function (x) { return { id: x.value, u: numUnid(x.dataset.u) }; });
     var maxU = Math.max.apply(null, marc.map(function (m) { return m.u; }).concat([0]));
