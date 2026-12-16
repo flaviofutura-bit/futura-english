@@ -1504,6 +1504,7 @@ function formLib(l) {
   $('#flM').onchange = desenharListas; $('#flQuem').onchange = desenharListas;
   desenharListas();
   $('#flAuto').onclick = montarAuto;
+  $('#flUni').onchange = function () { var nn = numUnid(this.value); $('#flRev').value = String(nn <= 4 ? 3 : nn <= 7 ? 2 : 1); };
   if (!l) {
     // sugere a próxima unidade ainda não liberada e já monta a semana como na tabela (unidade atual + todas as anteriores)
     var jaLib = 0;
@@ -1511,7 +1512,7 @@ function formLib(l) {
       x.atividades.split(',').forEach(function (id) { var a = PROF.atividades.filter(function (t) { return t.id === id; })[0]; if (a) jaLib = Math.max(jaLib, numUnid(a.unidade)); });
     });
     var opts = $$('#flUni option'), alvo = opts.filter(function (o) { return numUnid(o.value) === jaLib + 1; })[0] || opts[opts.length - 1];
-    if (alvo) { $('#flUni').value = alvo.value; setTimeout(montarAuto, 0); }
+    if (alvo) { $('#flUni').value = alvo.value; var nn = numUnid(alvo.value); $('#flRev').value = String(nn <= 4 ? 3 : nn <= 7 ? 2 : 1); setTimeout(montarAuto, 0); }
   }
   function montarAuto() {
     var u = $('#flUni').value, nU = numUnid(u), k = +$('#flRev').value;
