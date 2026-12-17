@@ -31,7 +31,39 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--texto)}
 .btn-topo:hover{background:rgba(255,255,255,.28)}
 .estrelas-topo{background:var(--amarelo);color:#5a4300;border-radius:20px;padding:5px 12px;font-weight:900;font-size:15px;white-space:nowrap}
 
-@media (max-width:560px){.topo .quem{display:none}.marca{font-size:19px}.topo{padding:10px 12px;gap:8px}.btn-topo{padding:6px 10px}}
+.pontos-topo{background:#fff;color:var(--azul);border-radius:20px;padding:5px 12px;font-weight:900;font-size:15px;white-space:nowrap;border:0}
+.nivel-card{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#1e4fa3,#2f6fdb);color:#fff;border-radius:20px;padding:16px 18px;margin:0 0 18px;box-shadow:var(--sombra);flex-wrap:wrap}
+.nivel-card .ic{font-size:44px;line-height:1}
+.nivel-card .tx{flex:1;min-width:200px}
+.nivel-card .tx b{font-size:20px}
+.nivel-card .tx small{display:block;opacity:.9;font-weight:700}
+.nivel-card .trilho{background:rgba(255,255,255,.25);border-radius:10px;height:12px;margin:8px 0 4px;overflow:hidden}
+.nivel-card .trilho div{background:var(--laranja2);height:100%;border-radius:10px}
+.nivel-card .num{text-align:center;background:rgba(255,255,255,.15);border-radius:14px;padding:8px 14px;font-weight:900;font-size:22px}
+.nivel-card .num small{display:block;font-size:12px;font-weight:700;opacity:.9}
+.nivel-card .btn{background:var(--laranja)}
+.medalhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.medalha{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:12px;text-align:center}
+.medalha .m{font-size:36px}
+.medalha b{display:block;font-size:14px;margin-top:4px}
+.medalha small{display:block;color:var(--cinza);font-size:12px;font-weight:600}
+.medalha.off{opacity:.5;filter:grayscale(1)}
+.medalha .mini{background:var(--fundo);border-radius:8px;height:7px;margin-top:6px;overflow:hidden}
+.medalha .mini div{background:var(--verde);height:100%}
+.rank-tabs{display:flex;gap:6px;margin-bottom:10px}
+.rank-tabs button{border:0;border-radius:20px;padding:7px 14px;font-weight:800;background:var(--fundo);color:var(--cinza)}
+.rank-tabs button.ativa{background:var(--azul);color:#fff}
+.rank-linha{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;margin-bottom:6px;background:#fff;border:2px solid var(--borda)}
+.rank-linha.voce{border-color:var(--laranja);background:#fff6ea}
+.rank-linha .pos{width:38px;text-align:center;font-weight:900;font-size:18px}
+.rank-linha .nm{flex:1;font-weight:800}
+.rank-linha .nm small{display:block;color:var(--cinza);font-weight:700;font-size:12px}
+.rank-linha .pt{font-weight:900;color:var(--azul)}
+.tabela-regras td{padding:7px 10px;border-bottom:1px solid var(--borda)}
+.tabela-regras td:last-child{text-align:right;font-weight:900;color:var(--verde);white-space:nowrap}
+.ganho-pontos{font-size:26px;font-weight:900;color:var(--azul);margin:8px 0 2px}
+.ganho-extra{background:#fff6ea;border:2px solid var(--laranja);border-radius:14px;padding:10px;margin:8px auto;max-width:360px;font-weight:800}
+@media (max-width:560px){.pontos-topo,.estrelas-topo{display:none}.topo .quem{display:none}.marca{font-size:19px}.topo{padding:10px 12px;gap:8px}.btn-topo{padding:6px 10px}}
 .pagina{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
 
 /* botões */
@@ -603,8 +635,10 @@ function telaAluno() {
   call('aluno_painel').then(function (p) {
     PAINEL = p;
     var ini = esc(String(p.nome).charAt(0).toUpperCase());
-    var html = topo('<div class="estrelas-topo">★ ' + p.estrelas + '</div><button class="btn-topo" onclick="telaRelatorioAluno()">📊 Meu relatório</button><button class="btn-topo" onclick="trocarSenha()">Senha</button>') + '<div class="pagina">' +
+    var P = p.pontos || { total: 0, semana: 0, nivel: { ic: '🌱', nome: 'Starter', pct: 0, prox: null }, medalhas: [] };
+    var html = topo('<button class="pontos-topo" onclick="telaPontos()">🏆 ' + P.total + ' pts</button><div class="estrelas-topo">★ ' + p.estrelas + '</div><button class="btn-topo" onclick="telaRelatorioAluno()">📊 Meu relatório</button><button class="btn-topo" onclick="trocarSenha()">Senha</button>') + '<div class="pagina">' +
       '<div class="saudacao"><div class="avatar">' + ini + '</div><div><h2>Hello, ' + esc(String(p.nome).split(' ')[0]) + '! 👋</h2><p>' + esc(p.modulo) + ' · Você já ganhou ' + p.estrelas + ' estrelas</p></div></div>';
+    html += cartaoNivel(P, true);
     if (!p.semanas.length) {
       html += '<div class="vazio"><div class="em">📭</div><h3>Nenhuma atividade liberada ainda</h3><p>Quando o professor liberar as atividades da semana, elas aparecem aqui.</p></div>';
     }
@@ -631,6 +665,56 @@ function telaAluno() {
   }).catch(falhou);
 }
 
+function cartaoNivel(P, comBotao) {
+  var n = P.nivel;
+  var falta = n.prox ? (n.prox.min - P.total) : 0;
+  return '<div class="nivel-card"><div class="ic">' + n.ic + '</div><div class="tx"><b>Nível ' + n.numero + ' · ' + esc(n.nome) + '</b>' +
+    '<div class="trilho"><div style="width:' + n.pct + '%"></div></div>' +
+    '<small>' + (n.prox ? 'Faltam ' + falta + ' pontos para o nível ' + esc(n.prox.nome) + ' ' + n.prox.ic : 'Você chegou ao nível máximo! 🎉') + '</small></div>' +
+    '<div class="num">' + P.total + '<small>pontos</small></div><div class="num">' + P.semana + '<small>nesta semana</small></div>' +
+    '<div class="num">' + (P.medalhas ? P.medalhas.length : 0) + '<small>medalhas</small></div>' +
+    (comBotao ? '<button class="btn peq" onclick="telaPontos()">🏆 Ranking e medalhas</button>' : '') + '</div>';
+}
+
+var RANK_ABA = 'geral';
+function telaPontos() {
+  call('aluno_pontos').then(function (d) {
+    var M = d.meu, R = d.regras.pontos;
+    var P = { total: M.total, semana: M.semana, nivel: M.nivel, medalhas: M.medalhas.filter(function (m) { return m.ganhou; }) };
+    var html = topo('<button class="btn-topo" onclick="telaAluno()">← Atividades</button>') + '<div class="pagina">' +
+      '<div class="saudacao"><div class="avatar">🏆</div><div><h2>Meus pontos</h2><p>' + esc(d.modulo) + (M.sequencia > 1 ? ' · 🔥 ' + M.sequencia + ' semanas seguidas no prazo!' : '') + '</p></div></div>' +
+      cartaoNivel(P, false) +
+      '<div class="caixa"><h3>🥇 Ranking da turma (' + esc(d.modulo) + ')</h3><div class="rank-tabs"><button data-r="geral">Geral</button><button data-r="semana">Esta semana</button></div><div id="rankLista"></div></div>' +
+      '<div class="caixa"><h3>🎖️ Medalhas</h3><div class="medalhas">' + M.medalhas.map(function (m) {
+        return '<div class="medalha ' + (m.ganhou ? '' : 'off') + '"><div class="m">' + m.ic + '</div><b>' + esc(m.nome) + '</b><small>' + esc(m.desc) + '</small>' +
+          (m.ganhou ? '<small style="color:var(--verde)">✔ Conquistada</small>' : '<div class="mini"><div style="width:' + Math.round(m.progresso / m.meta * 100) + '%"></div></div><small>' + m.progresso + ' de ' + m.meta + '</small>') + '</div>';
+      }).join('') + '</div></div>' +
+      '<div class="caixa"><h3>📋 Como ganhar pontos</h3><table class="tabela-regras" style="width:100%;border-collapse:collapse">' +
+      [['Concluir uma atividade', R.ATIVIDADE], ['Cada estrela conquistada (até 3)', R.ESTRELA + ' por estrela'], ['Tirar 100%', R.PERFEITA], ['Fazer a atividade dentro do prazo', R.NO_PRAZO],
+        ['Completar todas as atividades da semana', R.SEMANA], ['Completar a semana inteira dentro do prazo', R.SEMANA_PRAZO], ['Semanas seguidas completas no prazo (a partir da 2ª)', R.SEQUENCIA + ' por semana']]
+        .map(function (x) { return '<tr><td>' + x[0] + '</td><td>+' + x[1] + '</td></tr>'; }).join('') +
+      '</table><p class="dica" style="margin-top:8px">Refazer uma atividade para melhorar a nota também aumenta seus pontos (vale sempre a sua melhor nota). Uma atividade perfeita no prazo vale ' + (R.ATIVIDADE + 3 * R.ESTRELA + R.PERFEITA + R.NO_PRAZO) + ' pontos!</p>' +
+      '<h3 style="margin-top:14px">⬆️ Níveis</h3><div class="medalhas">' + d.regras.niveis.map(function (n, i) {
+        return '<div class="medalha ' + (M.total >= n.min ? '' : 'off') + '"><div class="m">' + n.ic + '</div><b>' + (i + 1) + '. ' + esc(n.nome) + '</b><small>' + n.min + ' pontos</small></div>';
+      }).join('') + '</div></div></div>';
+    $('#app').innerHTML = html;
+    function desenhar() {
+      var r = d.ranking[RANK_ABA];
+      document.querySelectorAll('.rank-tabs button').forEach(function (b) { b.classList.toggle('ativa', b.getAttribute('data-r') === RANK_ABA); });
+      var linha = function (x) {
+        return '<div class="rank-linha ' + (x.voce ? 'voce' : '') + '"><div class="pos">' + (['🥇', '🥈', '🥉'][x.pos - 1] || x.pos + 'º') + '</div><div class="nm">' + esc(x.nome) + (x.voce ? ' (você)' : '') + '<small>' + esc(x.nivel) + '</small></div><div class="pt">' + x.valor + ' pts</div></div>';
+      };
+      var h = r.top.length ? r.top.map(linha).join('') : '<p class="dica">Ainda sem pontos na turma.</p>';
+      if (r.minha && r.minha.pos > 10) h += '<div style="text-align:center;color:var(--cinza);font-weight:900">⋮</div>' + linha(r.minha);
+      $('#rankLista').innerHTML = h + '<p class="dica" style="margin-top:6px">' + r.total + ' alunos na turma.' + (RANK_ABA === 'semana' ? ' A semana começa na segunda-feira.' : '') + '</p>';
+    }
+    document.querySelectorAll('.rank-tabs button').forEach(function (b) { b.onclick = function () { RANK_ABA = b.getAttribute('data-r'); desenhar(); }; });
+    desenhar();
+    VOLTAR_FN = telaAluno;
+    window.scrollTo(0, 0);
+  }).catch(falhou);
+}
+
 function trocarSenha() {
   modal('Trocar minha senha',
     '<div class="campo"><label>Senha atual</label><input id="tsA" type="password"></div>' +
@@ -647,6 +731,22 @@ function abrirAtividade(id, lib, voltarPara) {
   }).catch(falhou);
 }
 
+
+function mostrarGanhoPontos(np) {
+  if (!np || !PAINEL) return;
+  var antes = PAINEL.pontos || { total: 0, medalhas: [], nivel: { numero: 1 } };
+  var ganho = np.total - (antes.total || 0);
+  var el = $('#pSalvo');
+  if (!el) return;
+  var h = '';
+  if (ganho > 0) h += '<div class="ganho-pontos">+' + ganho + ' pontos! 🏆</div><div style="color:var(--cinza);font-weight:700">Total: ' + np.total + ' pontos</div>';
+  var tinha = {}; (antes.medalhas || []).forEach(function (id) { tinha[id] = 1; });
+  var novas = (np.medalhas || []).filter(function (m) { return !tinha[m.id]; });
+  novas.forEach(function (m) { h += '<div class="ganho-extra">' + m.ic + ' Nova medalha: ' + esc(m.nome) + '<br><small style="color:var(--cinza)">' + esc(m.desc) + '</small></div>'; });
+  if (np.nivel && antes.nivel && np.nivel.numero > antes.nivel.numero) h += '<div class="ganho-extra">' + np.nivel.ic + ' Você subiu para o nível ' + esc(np.nivel.nome) + '!</div>';
+  if (h) { el.insertAdjacentHTML('afterend', '<div>' + h + '</div>'); if (novas.length || ganho >= 50) { try { confete(); } catch (e) {} } }
+  PAINEL.pontos = { total: np.total, semana: np.semana, nivel: np.nivel, medalhas: (np.medalhas || []).map(function (m) { return m.id; }) };
+}
 
 /* ======================= RELATÓRIO (aluno e professor) ======================= */
 function corNota(n) { return n === null || n === undefined ? '#c9d5ea' : n >= 80 ? 'var(--verde)' : n >= 60 ? 'var(--laranja)' : 'var(--vermelho)'; }
@@ -754,6 +854,7 @@ function jogar(a, opt) {
       if (opt.salvar) {
         call('aluno_salvar', { id: a.id, liberacao: opt.liberacao, nota: nota, detalhe: detalhe || '', segundos: Math.min(3600, Math.round((Date.now() - inicioT) / 1000)) }, true).then(function (r) {
           $('#pSalvo').textContent = r.nota > nota ? 'Salvo! Sua melhor nota nesta atividade continua ' + r.nota + '%.' : 'Resultado salvo! ✔';
+          mostrarGanhoPontos(r.pontos);
         }).catch(function (e) { $('#pSalvo').textContent = 'Não foi possível salvar: ' + e.message; });
       }
     }
@@ -1781,8 +1882,8 @@ function abaRel() {
     '<div class="subabas">' + [['geral', 'Visão geral'], ['alunos', 'Alunos'], ['ativ', 'Atividades'], ['semanas', 'Semanas'], ['hab', 'Habilidades e unidades']].map(function (x) { return '<button data-s="' + x[0] + '" class="' + (REL_SUB === x[0] ? 'ativa' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div id="rlCorpo">Carregando...</div>';
   $('#rlMod').onchange = function () { REL_MOD = this.value; REL_DADOS = null; abaRel(); };
   $$('.subabas button').forEach(function (b) { b.onclick = function () { REL_SUB = b.dataset.s; abaRel(); }; });
-  $('#rlCsvA').onclick = function () { if (REL_DADOS) baixarCsv('alunos.csv', ['Aluno', 'Módulo', 'Liberadas', 'Feitas', 'Conclusão %', 'Média %', 'Estrelas', 'Minutos', 'Tentativas', 'No prazo %', 'Atrasadas', 'Vencidas sem fazer', 'Última atividade', 'Dias sem estudar'],
-    REL_DADOS.alunos.map(function (a) { return [a.nome, a.modulo, a.liberadas, a.feitas, a.conclusao, a.media, a.estrelas, a.minutos, a.tentativas, a.pontualidade, a.atrasadas, a.vencidasSemFazer, dataBR(a.ultima), a.diasSemEstudar]; })); };
+  $('#rlCsvA').onclick = function () { if (REL_DADOS) baixarCsv('alunos.csv', ['Aluno', 'Módulo', 'Liberadas', 'Feitas', 'Conclusão %', 'Média %', 'Pontos', 'Estrelas', 'Minutos', 'Tentativas', 'No prazo %', 'Atrasadas', 'Vencidas sem fazer', 'Última atividade', 'Dias sem estudar'],
+    REL_DADOS.alunos.map(function (a) { return [a.nome, a.modulo, a.liberadas, a.feitas, a.conclusao, a.media, a.pontos || 0, a.estrelas, a.minutos, a.tentativas, a.pontualidade, a.atrasadas, a.vencidasSemFazer, dataBR(a.ultima), a.diasSemEstudar]; })); };
   $('#rlCsvT').onclick = function () { if (REL_DADOS) baixarCsv('atividades.csv', ['Atividade', 'Tipo', 'Unidade', 'Liberada para', 'Feitas', 'Conclusão %', 'Média %', 'Tentativas (média)', 'Minutos (média)', 'Erros mais comuns'],
     REL_DADOS.atividades.map(function (a) { return [a.titulo, infoTipo(a.tipo).nome, a.unidade, a.liberadas, a.feitas, a.conclusao, a.media, a.tentativas, a.minutos, a.erros.map(function (e) { return e.item + ' (' + e.vezes + ')'; }).join(' | ')]; })); };
   if (REL_DADOS) return desenharRel();
@@ -1809,14 +1910,14 @@ function desenharRel() {
     html += '<div class="caixa"><h3>⚠️ Alunos que precisam de atenção</h3>' + (risco.length ? '<div class="tab-scroll"><table class="tabela"><tr><th>Aluno</th><th>Vencidas sem fazer</th><th>Média</th><th>Dias sem estudar</th><th></th></tr>' + risco.map(function (a) {
       return '<tr><td><b>' + esc(a.nome) + '</b></td><td>' + a.vencidasSemFazer + '</td><td style="color:' + corNota(a.media) + ';font-weight:800">' + (a.media === null ? '-' : a.media + '%') + '</td><td>' + (a.diasSemEstudar === null ? 'nunca estudou' : a.diasSemEstudar) + '</td><td><button class="btn claro peq" data-ra="' + a.id + '">Ver relatório</button></td></tr>';
     }).join('') + '</table></div>' : '<p>Nenhum aluno em situação de risco. 🎉</p>') + '</div>';
-    var top = d.alunos.filter(function (a) { return a.feitas; }).sort(function (a, b) { return (b.estrelas - a.estrelas) || ((b.media || 0) - (a.media || 0)); }).slice(0, 10);
-    html += '<div class="caixa"><h3>🏆 Ranking de estrelas</h3>' + (top.length ? top.map(function (a, k) { return '<div class="card-lista"><div class="ic" style="background:var(--laranjac)">' + (['🥇', '🥈', '🥉'][k] || (k + 1) + 'º') + '</div><div class="tx"><b>' + esc(a.nome) + '</b><small>★ ' + a.estrelas + ' · média ' + (a.media === null ? '-' : a.media + '%') + ' · ' + a.feitas + ' atividades</small></div></div>'; }).join('') : '<p>Sem dados ainda.</p>') + '</div>';
+    var top = d.alunos.filter(function (a) { return a.feitas; }).sort(function (a, b) { return ((b.pontos || 0) - (a.pontos || 0)) || ((b.media || 0) - (a.media || 0)); }).slice(0, 10);
+    html += '<div class="caixa"><h3>🏆 Ranking de pontos</h3>' + (top.length ? top.map(function (a, k) { return '<div class="card-lista"><div class="ic" style="background:var(--laranjac)">' + (['🥇', '🥈', '🥉'][k] || (k + 1) + 'º') + '</div><div class="tx"><b>' + esc(a.nome) + '</b><small>🏆 ' + (a.pontos || 0) + ' pts · ' + esc(a.nivel || '') + ' · ★ ' + a.estrelas + ' · média ' + (a.media === null ? '-' : a.media + '%') + ' · ' + a.feitas + ' atividades</small></div></div>'; }).join('') : '<p>Sem dados ainda.</p>') + '</div>';
   } else if (REL_SUB === 'alunos') {
-    var campos = [['nome', 'Aluno'], ['conclusao', 'Conclusão'], ['media', 'Média'], ['estrelas', 'Estrelas'], ['pontualidade', 'No prazo'], ['vencidasSemFazer', 'Vencidas'], ['minutos', 'Tempo'], ['diasSemEstudar', 'Dias sem estudar']];
+    var campos = [['nome', 'Aluno'], ['conclusao', 'Conclusão'], ['media', 'Média'], ['pontos', 'Pontos'], ['estrelas', 'Estrelas'], ['pontualidade', 'No prazo'], ['vencidasSemFazer', 'Vencidas'], ['minutos', 'Tempo'], ['diasSemEstudar', 'Dias sem estudar']];
     var lista = d.alunos.slice().sort(function (a, b) { var x = a[REL_ORD.campo], y = b[REL_ORD.campo]; if (x === null) x = -1; if (y === null) y = -1; var r = typeof x === 'string' ? x.localeCompare(y) : x - y; return REL_ORD.asc ? r : -r; });
     html = '<div class="caixa"><p class="dica" style="text-align:left">Clique no título da coluna para ordenar e no aluno para ver o relatório completo.</p><div class="tab-scroll"><table class="tabela"><tr>' + campos.map(function (c) { return '<th class="ord" data-o="' + c[0] + '">' + c[1] + (REL_ORD.campo === c[0] ? (REL_ORD.asc ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr>' + lista.map(function (a) {
       return '<tr><td><a href="#" data-ra="' + a.id + '"><b>' + esc(a.nome) + '</b></a><div class="dica" style="text-align:left;margin:0">' + esc(a.modulo) + '</div></td><td><span class="mini-barra ' + (a.conclusao === 100 ? 'ok' : '') + '"><div style="width:' + a.conclusao + '%"></div></span>' + a.feitas + '/' + a.liberadas + '</td>' +
-        '<td style="color:' + corNota(a.media) + ';font-weight:800">' + (a.media === null ? '-' : a.media + '%') + '</td><td>★ ' + a.estrelas + '</td><td>' + (a.pontualidade === null ? '-' : a.pontualidade + '%') + '</td><td>' + (a.vencidasSemFazer ? '<b style="color:var(--vermelho)">' + a.vencidasSemFazer + '</b>' : '0') + '</td><td>' + minutosTx(a.minutos) + '</td><td>' + (a.diasSemEstudar === null ? '-' : a.diasSemEstudar) + '</td></tr>';
+        '<td style="color:' + corNota(a.media) + ';font-weight:800">' + (a.media === null ? '-' : a.media + '%') + '</td><td>🏆 ' + (a.pontos || 0) + '</td><td>★ ' + a.estrelas + '</td><td>' + (a.pontualidade === null ? '-' : a.pontualidade + '%') + '</td><td>' + (a.vencidasSemFazer ? '<b style="color:var(--vermelho)">' + a.vencidasSemFazer + '</b>' : '0') + '</td><td>' + minutosTx(a.minutos) + '</td><td>' + (a.diasSemEstudar === null ? '-' : a.diasSemEstudar) + '</td></tr>';
     }).join('') + '</table></div></div>';
   } else if (REL_SUB === 'ativ') {
     var at = d.atividades.slice().sort(function (a, b) { return (a.media === null ? 999 : a.media) - (b.media === null ? 999 : b.media); });
@@ -1845,7 +1946,7 @@ function verRelatorioAluno(id) {
 }
 
 /* --- e-mails, modelos e WhatsApp --- */
-var VARS_EMAIL = '{aluno} {primeiro_nome} {responsavel} {titulo} {inicio} {prazo} {dias_restantes} {feitas} {total} {faltam} {media} {link} {escola}';
+var VARS_EMAIL = '{aluno} {primeiro_nome} {responsavel} {titulo} {inicio} {prazo} {dias_restantes} {feitas} {total} {faltam} {media} {pontos} {nivel} {link} {escola}';
 function abaEmails() {
   var c = $('#conteudoProf');
   c.innerHTML = '<div class="caixa"><h3>Como funcionam os envios automáticos</h3><div class="ajuda">' +
