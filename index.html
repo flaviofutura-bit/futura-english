@@ -1481,8 +1481,9 @@ function formLib(l) {
     '<div class="caixa" style="background:var(--laranjac);box-shadow:none"><h3 style="margin-bottom:6px">⚡ Semana com revisão contínua (unidade atual + todas as anteriores)</h3>' +
     '<p class="dica" style="text-align:left;margin:0 0 8px">Marca todas as atividades da unidade escolhida e sorteia algumas das unidades anteriores para revisar o conteúdo.</p>' +
     '<div class="linha-ferr" style="margin:0"><div class="campo"><label>Unidade da semana</label><select id="flUni"></select></div>' +
-    '<div class="campo"><label>Revisão: atividades de cada unidade anterior</label><select id="flRev">' + [0, 1, 2, 3, 4, 5].map(function (n) { return '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
-    '<button class="btn laranja" id="flAuto">Montar</button></div></div>' +
+    '<div class="campo"><label>Quantas atividades de CADA unidade anterior?</label><select id="flRev">' + [0, 1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (n === 3 ? ' selected' : '') + '>' + (n === 0 ? 'Nenhuma (sem revisão)' : n + ' de cada unidade') + '</option>'; }).join('') + '</select></div>' +
+    '<button class="btn laranja" id="flAuto">Montar</button></div>' +
+    '<p class="dica" id="flResumo" style="text-align:left;margin:6px 0 0;font-weight:700"></p></div>' +
     '<div class="campo"><label>Atividades (você pode marcar e desmarcar à vontade)</label><div class="lista-check" id="flAtiv"></div></div>' +
     '<div class="acoes"><button class="btn laranja grande" id="flOk">Salvar liberação</button></div>', true);
   function desenharListas() {
@@ -1504,7 +1505,14 @@ function formLib(l) {
   $('#flM').onchange = desenharListas; $('#flQuem').onchange = desenharListas;
   desenharListas();
   $('#flAuto').onclick = montarAuto;
-  $('#flUni').onchange = function () { var nn = numUnid(this.value); $('#flRev').value = String(nn <= 4 ? 3 : nn <= 7 ? 2 : 1); };
+  function resumoRev() {
+    var nn = numUnid($('#flUni').value), k = +$('#flRev').value;
+    $('#flResumo').textContent = nn <= 1 ? 'Unit 1: ainda não há unidades anteriores para revisar.' :
+      (k ? 'A revisão passa por TODAS as unidades anteriores (Units 1 a ' + (nn - 1) + '): ' + k + ' atividade(s) de cada = ' + (k * (nn - 1)) + ' atividades de revisão, mais as revisões acumuladas da Unit ' + nn + '.' :
+      'Sem sorteio de atividades anteriores (as revisões acumuladas da Unit ' + nn + ' continuam marcadas).');
+  }
+  $('#flUni').onchange = function () { var nn = numUnid(this.value); $('#flRev').value = String(nn <= 4 ? 3 : nn <= 7 ? 2 : 1); resumoRev(); };
+  $('#flRev').onchange = resumoRev;
   if (!l) {
     // sugere a próxima unidade ainda não liberada e já monta a semana como na tabela (unidade atual + todas as anteriores)
     var jaLib = 0;
@@ -1530,6 +1538,7 @@ function formLib(l) {
     });
     $$('#flAtiv input').forEach(function (x) { x.checked = marcar.indexOf(x.value) >= 0; });
     if (!l) $('#flT').value = 'Unit ' + nU + (anteriores.length && k ? ' + revisão das Units ' + anteriores.map(numUnid).sort(function (a, b) { return b - a; }).join(', ') : '');
+    resumoRev();
     aviso(marcar.length + ' atividades marcadas (Unit ' + nU + (anteriores.length ? ' + revisão de ' + anteriores.length + ' unidade(s) anterior(es)' : '') + ').');
   }
   $('#flOk').onclick = function () {
