@@ -93,6 +93,11 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--texto)}
 .modal .logo-futura{width:150px;margin:0 auto 14px}
 @media (max-width:560px){.topo .logo-futura{height:28px}.topo .logo-caixa{padding:3px 7px}}
 @media (max-width:560px){.topo.com-extra{flex-wrap:wrap}.topo.com-extra .esp{flex:1 0 100%;height:0}.topo .btn-topo{white-space:nowrap}}
+/* onde estou: módulo > unidade > lição */
+.onde{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#eaf1fd;color:var(--azul);border-left:5px solid var(--laranja);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:800;font-size:15px}
+.onde .sep{color:var(--laranja);font-weight:900}
+.onde .lic{background:var(--azul);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px}
+.onde.inicio{font-size:18px;padding:14px 18px;margin-bottom:18px}
 /* login */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#1e4fa3 0%,#2f6fdb 55%,#f28c1b 140%)}
 .login-card{background:#fff;border-radius:24px;padding:30px 28px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}
@@ -680,7 +685,8 @@ function telaAluno() {
     var ini = esc(String(p.nome).charAt(0).toUpperCase());
     var P = p.pontos || { total: 0, semana: 0, nivel: { ic: '🌱', nome: 'Starter', pct: 0, prox: null }, medalhas: [] };
     var html = topo('<button class="pontos-topo" onclick="telaPontos()">🏆 ' + P.total + ' pts</button><div class="estrelas-topo">★ ' + p.estrelas + '</div><button class="btn-topo" onclick="telaRelatorioAluno()">📊 Meu relatório</button><button class="btn-topo" onclick="trocarSenha()">Senha</button>') + '<div class="pagina">' +
-      '<div class="saudacao"><div class="avatar">' + ini + '</div><div><h2>Hello, ' + esc(String(p.nome).split(' ')[0]) + '! 👋</h2><p>' + esc(p.modulo) + ' · Você já ganhou ' + p.estrelas + ' estrelas</p></div></div>';
+      '<div class="saudacao"><div class="avatar">' + ini + '</div><div><h2>Hello, ' + esc(String(p.nome).split(' ')[0]) + '! 👋</h2><p>Você já ganhou ' + p.estrelas + ' estrelas</p></div></div>';
+    html += ondePainel(p);
     html += cartaoNivel(P, true);
     if (!p.semanas.length) {
       html += '<div class="vazio"><div class="em">📭</div><h3>Nenhuma atividade liberada ainda</h3><p>Quando o professor liberar as atividades da semana, elas aparecem aqui.</p></div>';
@@ -767,6 +773,34 @@ function trocarSenha() {
   $('#tsOk').onclick = function () {
     call('aluno_trocarSenha', { atual: $('#tsA').value, nova: $('#tsN').value }).then(function () { fecharModal(); aviso('Senha alterada!'); }).catch(falhou);
   };
+}
+
+/* faixa "onde estou": módulo > unidade > lição */
+function nomeUnidade(u) {
+  u = String(u || '').trim();
+  var m = u.match(/^(?:unit|unidade)?\s*(\d+)\s*(?:[-–:.]\s*)?(.*)$/i);
+  return m ? 'Unit ' + m[1] + (m[2] ? ': ' + m[2] : '') : u;
+}
+function faixaOnde(modulo, unidade, licao, cls) {
+  var p = [];
+  if (modulo) p.push('<span>📘 ' + esc(modulo) + '</span>');
+  if (unidade) p.push('<span>' + esc(nomeUnidade(unidade)) + '</span>');
+  if (licao) p.push('<span class="lic">' + esc(licao) + '</span>');
+  return p.length ? '<div class="onde ' + (cls || '') + '">' + p.join('<span class="sep">›</span>') + '</div>' : '';
+}
+function ondePainel(p) {
+  var s = p.semanas.filter(function (x) { return !x.vencida && x.feitas < x.total; })[0] || p.semanas.filter(function (x) { return !x.vencida; })[0] || p.semanas[0];
+  if (!s || !s.itens.length) return faixaOnde(p.modulo, '', '', 'inicio');
+  var atual = s.itens.slice().sort(function (a, b) { return numUnid(b.unidade) - numUnid(a.unidade); })[0];
+  return faixaOnde(p.modulo, atual.unidade, s.feitas + ' de ' + s.total + ' lições feitas', 'inicio');
+}
+function ondeAtividade(a, lib) {
+  var lic = '';
+  if (lib && PAINEL) PAINEL.semanas.forEach(function (s) {
+    if (s.id !== lib) return;
+    s.itens.forEach(function (it, k) { if (it.id === a.id) lic = 'Lição ' + (k + 1) + ' de ' + s.itens.length; });
+  });
+  return faixaOnde(a.modulo, a.unidade, lic);
 }
 
 function abrirAtividade(id, lib, voltarPara) {
@@ -860,7 +894,7 @@ function linhas(conteudo) {
 function jogar(a, opt) {
   if (window.speechSynthesis) speechSynthesis.cancel();
   var cont = opt.preview ? null : $('#app');
-  var corpo = '<div class="player">' +
+  var corpo = '<div class="player">' + (opt.preview ? '' : ondeAtividade(a, opt.liberacao)) +
     '<div class="player-cab"><button class="btn branco peq" id="pVoltar">← Voltar</button><h2>' + infoTipo(a.tipo).ic + ' ' + esc(a.titulo) + '</h2></div>' +
     (a.instrucao ? '<div class="instrucao">' + esc(a.instrucao) + '</div>' : '') +
     '<div class="progresso-ativ oculto" id="pProg"><span id="pProgTx"></span><div class="barra"><div id="pProgBar" style="width:0"></div></div></div>' +
