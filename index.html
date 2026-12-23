@@ -98,6 +98,56 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--texto)}
 .onde .sep{color:var(--laranja);font-weight:900}
 .onde .lic{background:var(--azul);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px}
 .onde.inicio{font-size:18px;padding:14px 18px;margin-bottom:18px}
+/* relatório para imprimir (folha A4) */
+#impressao{position:fixed;inset:0;z-index:300;background:#5b6780;overflow:auto;padding:0 12px 30px}
+.imp-barra{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px 0;background:#5b6780}
+.folha{background:#fff;color:#22304a;width:100%;max-width:210mm;margin:0 auto;padding:12mm;font-size:13px;line-height:1.35;box-shadow:0 8px 30px rgba(0,0,0,.35);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.folha *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fo-cab{display:flex;align-items:center;gap:18px;padding-bottom:12px;border-bottom:4px solid #1e4fa3}
+.fo-cab .logo-futura{width:170px;flex:none}
+.fo-cab .tt{flex:1;text-align:right}
+.fo-cab h1{margin:0;font-size:23px;color:#1e4fa3;font-weight:900;line-height:1.15}
+.fo-cab small{color:#6b778c;font-weight:700;font-size:12px}
+.fo-risca{height:4px;width:34%;background:#f28c1b;margin:0 0 14px}
+.fo-aluno{display:grid;grid-template-columns:2fr 1fr 1.6fr 1.3fr;gap:8px 16px;background:#eaf1fd;border-radius:10px;padding:11px 14px;margin-bottom:12px}
+.fo-aluno span{display:block;color:#6b778c;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.fo-aluno b{font-size:14px}
+.fo-nota{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border:1.5px solid #e3e8f0;border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.fo-nota .n{font-size:38px;font-weight:900;line-height:1;text-align:center}
+.fo-nota .c{font-size:12px;font-weight:900;text-align:center;margin-top:3px}
+.fo-nota p{margin:0;font-size:13.5px}
+.fo-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:4px}
+.fo-kpis div{border:1.5px solid #e3e8f0;border-radius:10px;padding:8px 4px;text-align:center;font-size:11px;color:#6b778c;font-weight:700;break-inside:avoid}
+.fo-kpis b{display:block;font-size:17px;color:#1e4fa3;font-weight:900;white-space:nowrap}
+.folha h3{margin:15px 0 7px;font-size:15px;color:#1e4fa3;font-weight:900;border-left:4px solid #f28c1b;padding-left:8px;break-after:avoid}
+.fo-duas{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.fo-duas>div,.fo-bloco{break-inside:avoid}
+.fo-barra{display:grid;grid-template-columns:128px 1fr 40px;gap:8px;align-items:center;margin-bottom:6px;font-weight:700;font-size:12.5px}
+.fo-barra .t{height:10px;border-radius:6px;background:#e9eef6;overflow:hidden}
+.fo-barra .t div{height:100%;border-radius:6px}
+.fo-barra .v{text-align:right;font-weight:900}
+.folha ul{margin:0;padding-left:17px}
+.folha li{margin-bottom:3px;break-inside:avoid}
+.folha table{width:100%;border-collapse:collapse;font-size:12px}
+.folha th{background:#1e4fa3;color:#fff;text-align:left;padding:6px 8px;font-weight:800}
+.folha td{padding:5px 8px;border-bottom:1px solid #e3e8f0}
+.folha tr{break-inside:avoid}
+.folha tbody tr:nth-child(even) td{background:#f7f9fd}
+.folha .ce{text-align:center;white-space:nowrap}
+.fo-obs{break-inside:avoid}
+.fo-obs .l{border-bottom:1px solid #b9c4d8;height:25px}
+.fo-assina{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px;text-align:center;font-size:12px;font-weight:700;color:#6b778c;break-inside:avoid}
+.fo-assina div{border-top:1px solid #22304a;padding-top:5px}
+.fo-pe{margin-top:18px;border-top:2px solid #f28c1b;padding-top:7px;text-align:center;font-size:11px;color:#6b778c;font-weight:700;break-inside:avoid}
+@media screen and (max-width:640px){.folha{padding:18px 14px}.fo-cab{flex-direction:column;gap:8px}.fo-cab .tt{text-align:center}.fo-aluno,.fo-duas{grid-template-columns:1fr}.fo-kpis{grid-template-columns:repeat(3,1fr)}.fo-hist{overflow-x:auto}}
+@page{size:A4;margin:12mm}
+@media print{
+  body.com-impressao{background:#fff}
+  body.com-impressao>*:not(#impressao){display:none!important}
+  #impressao{position:static;overflow:visible;padding:0;background:#fff}
+  .imp-barra{display:none}
+  .folha{max-width:none;padding:0 2px;box-shadow:none}
+}
 /* login */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#1e4fa3 0%,#2f6fdb 55%,#f28c1b 140%)}
 .login-card{background:#fff;border-radius:24px;padding:30px 28px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}
@@ -662,7 +712,8 @@ function navEmpilhar() {
   try { if (h) h.push({ app: 1 }, {}, ''); else history.pushState({ app: 1 }, '', location.href); } catch (e) {}
 }
 function voltarApp() {
-  if ($('#modal')) { fecharModal(); }
+  if ($('#impressao')) fecharImpressao();
+  else if ($('#modal')) { fecharModal(); }
   else if (VOLTAR_FN) { var f = VOLTAR_FN; VOLTAR_FN = null; f(); }
   else if (S.token) aviso('Para sair da plataforma, use o botão "Sair".');
   navEmpilhar();
@@ -836,9 +887,60 @@ function barrasHtml(lista, rotulo, valor, extra) {
   }).join('') + '</div>';
 }
 function minutosTx(m) { return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'min' : m + ' min'; }
+/* --- relatório para imprimir --- */
+function corFolha(n) { return n === null || n === undefined ? '#9aa7bd' : n >= 80 ? '#1fa35c' : n >= 60 ? '#e07b0c' : '#e0453a'; }
+function conceitoNota(n) { return n === null || n === undefined ? 'Sem nota ainda' : n >= 90 ? 'Excelente' : n >= 80 ? 'Muito bom' : n >= 60 ? 'Bom, pode melhorar' : 'Precisa de atenção'; }
+function fecharImpressao() { var e = $('#impressao'); if (e) e.remove(); document.body.classList.remove('com-impressao'); }
+function folhaRelatorio(r) {
+  var R = r.resumo, nome = String(r.aluno.nome), primeiro = nome.split(' ')[0];
+  var datas = r.historico.map(function (h) { return new Date(h.data); }).sort(function (a, b) { return a - b; });
+  var unid = r.unidades.slice().sort(function (a, b) { return numUnid(b.unidade) - numUnid(a.unidade); })[0];
+  function barras(lista, rotulo) {
+    if (!lista.length) return '<p>Ainda sem dados.</p>';
+    return lista.map(function (o) {
+      return '<div class="fo-barra"><span>' + esc(rotulo(o)) + '</span><div class="t"><div style="width:' + (o.media || 0) + '%;background:' + corFolha(o.media) + '"></div></div><span class="v" style="color:' + corFolha(o.media) + '">' + (o.media === null ? '-' : o.media + '%') + '</span></div>';
+    }).join('');
+  }
+  function kpi(v, t) { return '<div><b>' + v + '</b>' + t + '</div>'; }
+  var texto = !R.liberadas ? '<b>' + esc(primeiro) + '</b> ainda não tem lições liberadas.' : !R.feitas ? '<b>' + esc(primeiro) + '</b> ainda não fez nenhuma das ' + R.liberadas + ' lições liberadas.' :
+    '<b>' + esc(primeiro) + '</b> fez <b>' + R.feitas + ' de ' + R.liberadas + '</b> lições (' + R.conclusao + '%).' +
+    (r.pontoForte ? ' O ponto mais forte é <b>' + esc(r.pontoForte) + '</b>' + (r.pontoFraco && r.pontoFraco !== r.pontoForte ? ', e vale praticar mais <b>' + esc(r.pontoFraco) + '</b>.' : '.') : '') +
+    (R.pendentes ? ' Falta fazer <b>' + R.pendentes + '</b> ' + (R.pendentes === 1 ? 'lição' : 'lições') + '.' : ' Está com todas as lições em dia. Parabéns!');
+  var h = '<div class="folha"><div class="fo-cab"><div class="logo-futura" role="img" aria-label="Futura Formação Profissional"></div><div class="tt"><h1>Relatório de Desempenho</h1><small>Curso de Inglês · Futura English · Emitido em ' + dataBR(new Date()) + '</small></div></div><div class="fo-risca"></div>' +
+    '<div class="fo-aluno"><div><span>Aluno(a)</span><b>' + esc(nome) + '</b></div><div><span>Módulo</span><b>' + esc(r.aluno.modulo) + '</b></div><div><span>Unidade atual</span><b>' + (unid ? esc(nomeUnidade(unid.unidade)) : '-') + '</b></div><div><span>Período</span><b>' + (datas.length ? dataBR(datas[0]) + ' a ' + dataBR(datas[datas.length - 1]) : '-') + '</b></div></div>' +
+    '<div class="fo-nota"><div><div class="n" style="color:' + corFolha(R.media) + '">' + (R.media === null ? '-' : R.media + '%') + '</div><div class="c" style="color:' + corFolha(R.media) + '">' + conceitoNota(R.media) + '</div></div><p>' + texto + '</p></div>' +
+    '<div class="fo-kpis">' + kpi(R.feitas + '/' + R.liberadas, 'lições feitas') + kpi(R.pontualidade === null ? '-' : R.pontualidade + '%', 'no prazo') + kpi(minutosTx(R.minutos), 'de estudo') + kpi(R.diasEstudo, R.diasEstudo === 1 ? 'dia de estudo' : 'dias de estudo') + kpi('★ ' + R.estrelas, 'estrelas') + kpi(R.tentativas, 'tentativas') + '</div>' +
+    '<div class="fo-duas"><div><h3>Desempenho por habilidade</h3>' + barras(r.habilidades, function (x) { return x.habilidade; }) + '</div><div><h3>Desempenho por unidade</h3>' + barras(r.unidades, function (x) { return nomeUnidade(x.unidade); }) + '</div></div>';
+  if (r.semanas.length > 1) h += '<div class="fo-bloco"><h3>Evolução por semana</h3>' + barras(r.semanas, function (x) { return x.titulo + ' (' + x.feitas + '/' + x.total + ')'; }) + '</div>';
+  var blocos = [];
+  if (r.pendentes.length) blocos.push('<div><h3>Lições que faltam</h3><ul>' + r.pendentes.slice(0, 15).map(function (p) { return '<li>' + esc(p.titulo) + (p.vencida ? ' <b style="color:#e0453a">(atrasada)</b>' : ' (até ' + dataBR(p.prazo) + ')') + '</li>'; }).join('') + (r.pendentes.length > 15 ? '<li>e mais ' + (r.pendentes.length - 15) + '</li>' : '') + '</ul></div>');
+  if (r.refazer.length) blocos.push('<div><h3>Vale a pena refazer</h3><ul>' + r.refazer.slice(0, 10).map(function (p) { return '<li>' + esc(p.titulo) + ' <b style="color:' + corFolha(p.nota) + '">(' + p.nota + '%)</b></li>'; }).join('') + '</ul></div>');
+  if (r.erros.length) blocos.push('<div><h3>O que revisar</h3><ul>' + r.erros.slice(0, 8).map(function (e) { return '<li>' + esc(e.item) + (e.vezes > 1 ? ' <b>(' + e.vezes + 'x)</b>' : '') + '</li>'; }).join('') + '</ul></div>');
+  if (r.conquistas.length) blocos.push('<div><h3>Conquistas</h3><ul>' + r.conquistas.map(function (c) { return '<li>' + esc(c.nome) + '</li>'; }).join('') + '</ul></div>');
+  if (blocos.length) h += '<div class="fo-duas">' + blocos.join('') + '</div>';
+  if (r.historico.length) h += '<h3>Lições realizadas</h3><div class="fo-hist"><table><thead><tr><th>Data</th><th>Lição</th><th class="ce">Unidade</th><th class="ce">Nota</th><th class="ce">Tentativas</th><th class="ce">Prazo</th></tr></thead><tbody>' + r.historico.map(function (x) {
+    return '<tr><td>' + dataBR(x.data) + '</td><td><b>' + esc(x.titulo) + '</b></td><td class="ce">' + numUnid(x.unidade) + '</td><td class="ce"><b style="color:' + corFolha(x.nota) + '">' + x.nota + '%</b></td><td class="ce">' + x.tentativas + '</td><td class="ce">' + (x.atrasada ? '<b style="color:#e0453a">Atrasada</b>' : 'No prazo') + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  return h + '<div class="fo-obs"><h3>Observações do professor</h3><div class="l"></div><div class="l"></div><div class="l"></div></div>' +
+    '<div class="fo-assina"><div>Professor(a)</div><div>Aluno(a) ou responsável</div></div>' +
+    '<div class="fo-pe">Futura Educação Profissional · www.futurainterativa.com.br</div></div>';
+}
+function imprimirRelatorio(r) {
+  fecharImpressao();
+  var d = document.createElement('div'); d.id = 'impressao';
+  d.innerHTML = '<div class="imp-barra"><button class="btn laranja" id="impOk">🖨️ Imprimir ou salvar em PDF</button><button class="btn branco" id="impX">✕ Fechar</button></div>' + folhaRelatorio(r);
+  document.body.appendChild(d); document.body.classList.add('com-impressao');
+  $('#impX').onclick = fecharImpressao;
+  $('#impOk').onclick = function () {
+    var t = document.title; document.title = 'Relatório de Inglês - ' + r.aluno.nome;
+    window.addEventListener('afterprint', function volta() { document.title = t; window.removeEventListener('afterprint', volta); });
+    window.print();
+  };
+}
 function renderRelatorio(r, el, prof) {
   var R = r.resumo;
   var html = (prof ? '' : '<div class="saudacao"><div class="avatar">📊</div><div><h2>Meu relatório</h2><p>' + esc(r.aluno.nome) + ' · ' + esc(r.aluno.modulo) + '</p></div></div>') +
+    '<div class="acoes" style="margin:0 0 16px"><button class="btn laranja" id="relImp">🖨️ Imprimir relatório</button></div>' +
     '<div class="kpis">' +
     '<div class="kpi"><div class="v">' + R.feitas + '/' + R.liberadas + '</div><div class="r">atividades feitas (' + R.conclusao + '%)</div></div>' +
     '<div class="kpi"><div class="v" style="color:' + corNota(R.media) + '">' + (R.media === null ? '-' : R.media + '%') + '</div><div class="r">nota média</div></div>' +
@@ -874,6 +976,7 @@ function renderRelatorio(r, el, prof) {
     return '<tr><td>' + dataBR(h.data) + '</td><td>' + infoTipo(h.tipo).ic + ' ' + esc(h.titulo) + '</td><td>' + esc(numUnid(h.unidade)) + '</td><td><b style="color:' + corNota(h.nota) + '">' + h.nota + '%</b> ' + estrelasHtml(h.estrelas) + '</td><td>' + h.tentativas + '</td><td>' + (h.segundos ? Math.max(1, Math.round(h.segundos / 60)) + ' min' : '-') + '</td><td>' + (h.atrasada ? '<span class="etiqueta et-vermelho">atrasada</span>' : '<span class="etiqueta et-verde">no prazo</span>') + '</td></tr>';
   }).join('') + '</table></div>' : '<p class="dica">Nenhuma atividade feita ainda.</p>') + '</div>';
   el.innerHTML = html;
+  $('#relImp', el).onclick = function () { imprimirRelatorio(r); };
 }
 function telaRelatorioAluno() {
   call('aluno_relatorio').then(function (r) {
