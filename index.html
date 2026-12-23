@@ -649,7 +649,7 @@ function telaLogin(modo, erro) {
     '<div class="abas-login"><button data-m="aluno" class="' + (modo === 'aluno' ? 'ativa' : '') + '">Sou aluno</button><button data-m="prof" class="' + (modo === 'prof' ? 'ativa' : '') + '">Professor</button></div>' +
     (erro ? '<div class="erro-msg">' + esc(erro) + '</div>' : '') +
     '<form id="fLogin">' +
-    (modo === 'aluno' ? '<div class="campo"><label>Usuário</label><input id="lgU" autocomplete="username" autocapitalize="none" required></div>' : '') +
+    '<div class="campo"><label>Usuário' + (modo === 'aluno' ? '' : ' <small>(em branco se usa a senha única)</small>') + '</label><input id="lgU" autocomplete="username" autocapitalize="none"' + (modo === 'aluno' ? ' required' : '') + '></div>' +
     '<div class="campo"><label>Senha</label><input id="lgS" type="password" autocomplete="current-password" required></div>' +
     '<button class="btn laranja grande" style="width:100%;margin-top:6px" type="submit">Entrar</button>' +
     '</form>' + botaoInstalar() + '</div></div>';
@@ -657,7 +657,7 @@ function telaLogin(modo, erro) {
   $('#fLogin').onsubmit = function (ev) {
     ev.preventDefault();
     var acao = modo === 'aluno' ? 'login' : 'loginProfessor';
-    var d = modo === 'aluno' ? { usuario: $('#lgU').value, senha: $('#lgS').value } : { senha: $('#lgS').value };
+    var d = { usuario: $('#lgU').value, senha: $('#lgS').value };
     call(acao, d).then(function (r) {
       S = { token: r.token, tipo: r.tipo, nome: r.nome }; guardarSessao(); iniciar();
     }).catch(function (e) { telaLogin(modo, e.message); });
@@ -695,7 +695,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 function sair(semChamar) {
   if (!semChamar && S.token) call('sair', {}, true).catch(function () {});
-  S = { token: null, tipo: null, nome: '' }; guardarSessao(); PROF = null; ABA_PROF = 'acomp'; VOLTAR_FN = null; telaLogin();
+  S = { token: null, tipo: null, nome: '' }; guardarSessao(); PROF = null; ABA_PROF = 'acomp'; REL_DADOS = null; REL_MOD = ''; FILTRO_PROF = ''; VOLTAR_FN = null; telaLogin();
 }
 
 function topo(extra) {
@@ -1791,6 +1791,105 @@ function telaProf(aba) {
 function opcoesModulo(sel, comTodos) {
   return (comTodos ? '<option value="">Todos os módulos</option>' : '') + PROF.modulos.map(function (m) { return '<option' + (m === sel ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
 }
+/* o que quem entrou pode fazer (servidor antigo sem "eu" = acesso total) */
+function euProf() { return (PROF && PROF.eu) || { id: 'PROF', admin: true, ver: true, atribuir: true }; }
+function alunoProf(id) { return PROF.alunos.filter(function (x) { return x.id === id; })[0]; }
+function atendeAluno(id) { var a = alunoProf(id); return euProf().atribuir || !!(a && a.atende); }
+function listaIds(v) { return String(v || '').split(',').filter(String); }
+function nomeProf(id) { var p = (PROF.professores || []).filter(function (x) { return x.id === id; })[0]; return p ? p.nome : ''; }
+function nomesProfs(a) { return listaIds(a.professores).map(nomeProf).filter(String).join(' e '); }
+function trocarSenhaProf() {
+  modal('Trocar minha senha',
+    '<div class="campo"><label>Senha atual</label><input id="tpA" type="password" autocomplete="current-password"></div>' +
+    '<div class="campo"><label>Nova senha (6 caracteres ou mais)</label><input id="tpN" type="password" autocomplete="new-password"></div>' +
+    '<div class="acoes"><button class="btn laranja" id="tpOk">Salvar</button></div>');
+  $('#tpOk').onclick = function () { call('prof_trocarSenha', { atual: $('#tpA').value, nova: $('#tpN').value }).then(function () { fecharModal(); aviso('Senha alterada!'); }).catch(falhou); };
+}
+
+/* --- professores (só administrador) --- */
+var FILTRO_PROF = '';
+function abaProfs() {
+  var c = $('#conteudoProf'), lista = (PROF.professores || []).slice().sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  function qtd(p) { return PROF.alunos.filter(function (a) { return a.ativo && listaIds(a.professores).indexOf(p.id) >= 0; }).length; }
+  var sem = PROF.alunos.filter(function (a) { return a.ativo && !nomesProfs(a); }).length;
+  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><h3 style="flex:1;margin:0">Professores</h3><button class="btn laranja" id="pfNovo">+ Novo professor</button></div>' +
+    (lista.length ? '<div class="tab-scroll"><table class="tabela"><tr><th>Nome</th><th>Usuário</th><th>Acesso</th><th>Alunos</th><th>E-mail de segunda</th><th></th></tr>' + lista.map(function (p) {
+      var ac = p.admin ? 'Administrador' : p.atribuir ? 'Vê e atende todos os alunos' : p.ver ? 'Vê todos, atende só os seus' : 'Só os próprios alunos';
+      return '<tr><td><b>' + esc(p.nome) + '</b>' + (p.ativo ? '' : ' <span class="etiqueta et-vermelho">Inativo</span>') + '<div class="dica" style="text-align:left;margin:0">' + esc(p.email || '') + '</div></td><td>' + esc(p.usuario) + '</td><td>' + ac + '</td><td><b>' + qtd(p) + '</b></td>' +
+        '<td>' + (p.receber === 'NAO' ? 'Não recebe' : p.receber === 'TODOS' ? 'Todos os alunos' : 'Só os seus alunos') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn laranja peq" data-vin="' + p.id + '">👩‍🎓 Alunos</button> <button class="btn claro peq" data-pre="' + p.id + '">✉️ Ver e-mail</button> <button class="btn claro peq" data-ed="' + p.id + '">Editar</button> <button class="btn branco peq" data-ex="' + p.id + '">🗑</button></td></tr>';
+    }).join('') + '</table></div>' : '<p>Nenhum professor cadastrado. Comece pelo seu próprio cadastro, como administrador.</p>') +
+    (lista.length && sem ? '<p style="font-weight:700;color:var(--vermelho)">' + (sem === 1 ? '1 aluno ativo está' : sem + ' alunos ativos estão') + ' sem professor.</p>' : '') + '</div>' +
+    '<div class="caixa"><h3>E-mail de segunda-feira</h3><p style="margin:0">Toda segunda-feira, entre 6h e 7h, cada professor recebe uma tabela com a situação dos alunos na semana que terminou no domingo. Quem não tem aluno vinculado não recebe.</p></div>' +
+    '<div class="caixa"><h3>Senha única (acesso antigo)</h3><p style="margin-top:0">' + (PROF.senhaUnica ? '<b style="color:var(--vermelho)">Ligada.</b> Quem souber essa senha entra como administrador, sem usuário. Desligue depois que todos os professores tiverem o próprio acesso.' : '<b style="color:var(--verde)">Desligada.</b> Cada professor entra só com o próprio usuário e senha.') + '</p>' +
+    (PROF.senhaUnica && euProf().id === 'PROF' ? '<p class="dica" style="text-align:left">Para desligar, saia e entre com o seu próprio usuário de administrador.</p>' : '<button class="btn claro" id="pfUnica">' + (PROF.senhaUnica ? 'Desligar a senha única' : 'Ligar de novo a senha única') + '</button>') + '</div>';
+  function achar(id) { return lista.filter(function (p) { return p.id === id; })[0]; }
+  $('#pfNovo').onclick = function () { formProf(null); };
+  if ($('#pfUnica')) $('#pfUnica').onclick = function () { if (confirm(PROF.senhaUnica ? 'Desligar a senha única? Quem ainda não tem usuário próprio deixa de entrar.' : 'Ligar de novo a senha única? Quem souber a senha entra como administrador.')) call('prof_senhaUnica', { ativa: !PROF.senhaUnica }).then(function () { telaProf('profs'); }).catch(falhou); };
+  $$('[data-ed]').forEach(function (b) { b.onclick = function () { formProf(achar(b.dataset.ed)); }; });
+  $$('[data-vin]').forEach(function (b) { b.onclick = function () { formVinculo(achar(b.dataset.vin)); }; });
+  $$('[data-ex]').forEach(function (b) { b.onclick = function () { if (confirm('Excluir ' + achar(b.dataset.ex).nome + '? Os alunos ficam sem este professor. (Para só bloquear o acesso, edite e desmarque "Ativo".)')) call('prof_excluirProfessor', { id: b.dataset.ex }).then(function () { telaProf('profs'); }).catch(falhou); }; });
+  $$('[data-pre]').forEach(function (b) {
+    b.onclick = function () {
+      var p = achar(b.dataset.pre);
+      call('prof_previaSemanal', { id: p.id }).then(function (m) {
+        modal('E-mail de segunda: ' + p.nome, '<p><b>Para:</b> ' + esc(m.para || '(sem e-mail cadastrado)') + '<br><b>Assunto:</b> ' + esc(m.assunto) + '</p>' + (m.alunos ? '' : '<p style="color:var(--vermelho);font-weight:700">Nenhum aluno vinculado: este e-mail não será enviado.</p>') +
+          '<div style="border:2px solid var(--borda);border-radius:12px;padding:10px;overflow-x:auto">' + m.html + '</div>' + (m.alunos && m.para ? '<div class="acoes"><button class="btn laranja" id="psEnv">Enviar agora</button></div>' : ''), true);
+        if ($('#psEnv')) $('#psEnv').onclick = function () { call('prof_enviarSemanal', { id: p.id }).then(function () { fecharModal(); aviso('E-mail na fila. Deve chegar em até 10 minutos.'); }).catch(falhou); };
+      }).catch(falhou);
+    };
+  });
+}
+function formProf(p) {
+  modal(p ? 'Editar professor' : 'Novo professor',
+    '<div class="grade2"><div class="campo"><label>Nome completo</label><input id="pfN" value="' + esc(p ? p.nome : '') + '"></div>' +
+    '<div class="campo"><label>E-mail</label><input id="pfE" type="email" value="' + esc(p ? p.email : '') + '"></div>' +
+    '<div class="campo"><label>Usuário (para entrar)</label><input id="pfU" autocapitalize="none" autocomplete="off" value="' + esc(p ? p.usuario : '') + '"></div>' +
+    '<div class="campo"><label>' + (p ? 'Nova senha (em branco para manter)' : 'Senha (6 caracteres ou mais)') + '</label><input id="pfS" autocomplete="off" value=""></div></div>' +
+    '<div class="caixa" style="background:var(--fundo);box-shadow:none"><h3 style="margin-bottom:6px">O que pode fazer</h3>' +
+    '<div class="campo"><label><input type="checkbox" id="pfAd"' + (p && p.admin ? ' checked' : '') + '> <b>Administrador</b>: vê tudo, cadastra professores e muda configurações</label></div>' +
+    '<div class="campo"><label><input type="checkbox" id="pfV"' + (p && p.ver ? ' checked' : '') + '> Pode <b>ver</b> os alunos de outros professores</label></div>' +
+    '<div class="campo"><label><input type="checkbox" id="pfA"' + (p && p.atribuir ? ' checked' : '') + '> Pode <b>liberar atividades</b> e atender alunos de outros professores</label></div></div>' +
+    '<div class="campo"><label>E-mail de segunda-feira</label><select id="pfR"></select></div>' +
+    '<div class="campo"><label><input type="checkbox" id="pfAt"' + (!p || p.ativo ? ' checked' : '') + '> Ativo (pode entrar na plataforma)</label></div>' +
+    '<div class="acoes"><button class="btn laranja grande" id="pfOk">Salvar professor</button></div>', true);
+  var receber = p ? p.receber : 'MEUS';
+  function ajustar() {
+    var ad = $('#pfAd').checked, at = $('#pfA'), v = $('#pfV');
+    if (ad) at.checked = true;
+    if (at.checked) v.checked = true;
+    at.disabled = ad; v.disabled = at.checked;
+    if (receber === 'TODOS' && !v.checked) receber = 'MEUS';
+    $('#pfR').innerHTML = [['MEUS', 'Só os alunos dele']].concat(v.checked ? [['TODOS', 'Todos os alunos da escola']] : []).concat([['NAO', 'Não receber']]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === receber ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+  }
+  $('#pfAd').onchange = $('#pfV').onchange = $('#pfA').onchange = ajustar;
+  $('#pfR').onchange = function () { receber = this.value; };
+  ajustar();
+  if (!p) $('#pfN').oninput = function () { $('#pfU').value = sugerirUsuario(this.value); };
+  $('#pfOk').onclick = function () {
+    var d = { id: p ? p.id : '', nome: $('#pfN').value.trim(), email: $('#pfE').value.trim(), usuario: $('#pfU').value.trim(), senha: $('#pfS').value.trim(), admin: $('#pfAd').checked, ver: $('#pfV').checked, atribuir: $('#pfA').checked, receber: $('#pfR').value, ativo: $('#pfAt').checked };
+    call('prof_salvarProfessor', d).then(function () {
+      fecharModal();
+      if (d.senha) modal('Professor salvo ✔', '<p>Passe estes dados para o professor. Ele pode trocar a senha depois de entrar.</p><div class="ajuda" style="font-size:17px"><b>Usuário:</b> ' + esc(d.usuario.toLowerCase()) + '<br><b>Senha:</b> ' + esc(d.senha) + (PROF.config.URL_SITE ? '<br><b>Site:</b> ' + esc(PROF.config.URL_SITE) : '') + '</div><div class="acoes"><button class="btn laranja" onclick="fecharModal()">OK</button></div>');
+      else aviso('Professor salvo!');
+      telaProf('profs');
+    }).catch(falhou);
+  };
+}
+function formVinculo(p) {
+  var lista = PROF.alunos.filter(function (a) { return a.ativo || listaIds(a.professores).indexOf(p.id) >= 0; }).sort(function (a, b) { return PROF.modulos.indexOf(a.modulo) - PROF.modulos.indexOf(b.modulo) || a.nome.localeCompare(b.nome); });
+  var grupo = null, html = '';
+  lista.forEach(function (a) {
+    var ids = listaIds(a.professores), meu = ids.indexOf(p.id) >= 0, outros = ids.filter(function (x) { return x !== p.id; }), cheio = !meu && outros.length >= 2;
+    if (a.modulo !== grupo) { grupo = a.modulo; html += '<div class="grupo">' + esc(grupo) + '</div>'; }
+    html += '<label><input type="checkbox" value="' + a.id + '"' + (meu ? ' checked' : '') + (cheio ? ' disabled' : '') + '> ' + esc(a.nome) + (outros.length ? ' <small style="color:var(--cinza)">(também de ' + esc(outros.map(nomeProf).filter(String).join(' e ')) + ')</small>' : '') + '</label>';
+  });
+  modal('Alunos de ' + p.nome, '<p style="margin-top:0">Marque os alunos deste professor. Cada aluno pode ter até dois professores.</p><div class="lista-check" id="vnL" style="max-height:52vh">' + (html || '<em>Nenhum aluno cadastrado.</em>') + '</div><div class="acoes"><button class="btn laranja grande" id="vnOk">Salvar</button></div>', true);
+  $('#vnOk').onclick = function () {
+    call('prof_vincular', { id: p.id, alunos: $$('#vnL input:checked').map(function (x) { return x.value; }) }).then(function () { fecharModal(); aviso('Alunos vinculados!'); telaProf('profs'); }).catch(falhou);
+  };
+}
+
 function nomeAluno(id) { var a = PROF.alunos.filter(function (x) { return x.id === id; })[0]; return a ? a.nome : id; }
 
 /* --- acompanhamento --- */
@@ -1802,7 +1901,7 @@ function abaLib() {
       var n = l.atividades.split(',').filter(String).length;
       var al = l.alunos === 'TODOS' ? 'Todos do módulo' : l.alunos.split(',').filter(String).length + ' aluno(s)';
       return '<tr><td><b>' + esc(l.titulo) + '</b></td><td>' + esc(l.modulo) + '</td><td style="white-space:nowrap">' + dataBR(l.inicio) + ' a ' + dataBR(l.prazo) + '</td><td>' + n + '</td><td>' + al + '</td><td>' + (String(l.relatorio).indexOf('GERADO') === 0 ? '<span class="etiqueta et-verde">Enviado</span>' : '<span class="etiqueta et-azul">Aguardando prazo</span>') + '</td>' +
-        '<td style="white-space:nowrap"><button class="btn claro peq" data-ed="' + l.id + '">Editar</button> <button class="btn branco peq" data-ex="' + l.id + '">🗑</button></td></tr>';
+        '<td style="white-space:nowrap">' + (l.edita === false ? '<small style="color:var(--cinza)">Inclui alunos de<br>outros professores</small>' : '<button class="btn claro peq" data-ed="' + l.id + '">Editar</button> <button class="btn branco peq" data-ex="' + l.id + '">🗑</button>') + '</td></tr>';
     }).join('') + '</table></div>' : '<p>Nenhuma liberação criada ainda.</p>') + '</div>';
   $('#libNova').onclick = function () { formLib(null); };
   $$('[data-ed]').forEach(function (b) { b.onclick = function () { formLib(PROF.liberacoes.filter(function (l) { return l.id === b.dataset.ed; })[0]); }; });
@@ -1822,7 +1921,7 @@ function formLib(l) {
     '<div class="grade2"><div class="campo"><label>Módulo</label><select id="flM">' + opcoesModulo(mod) + '</select></div><div></div>' +
     '<div class="campo"><label>Início</label><input type="date" id="flI" value="' + dataInput(l ? l.inicio : hoje.toISOString()) + '"></div>' +
     '<div class="campo"><label>Prazo final</label><input type="date" id="flP" value="' + dataInput(l ? l.prazo : fim.toISOString()) + '"></div></div>' +
-    '<div class="campo"><label>Para quem?</label><select id="flQuem"><option value="TODOS">Todos os alunos do módulo</option><option value="ESC"' + (selAlunos.length ? ' selected' : '') + '>Escolher alunos</option></select></div>' +
+    '<div class="campo"><label>Para quem?</label><select id="flQuem"><option value="TODOS">' + (euProf().atribuir ? 'Todos os alunos do módulo' : 'Todos os meus alunos do módulo') + '</option><option value="ESC"' + (selAlunos.length ? ' selected' : '') + '>Escolher alunos</option></select></div>' +
     '<div class="campo" id="flAlunosBox"><div class="lista-check" id="flAlunos"></div></div>' +
     '<div class="caixa" style="background:var(--laranjac);box-shadow:none"><h3 style="margin-bottom:6px">⚡ Semana com revisão contínua (unidade atual + todas as anteriores)</h3>' +
     '<p class="dica" style="text-align:left;margin:0 0 8px">Marca todas as atividades da unidade escolhida e sorteia algumas das unidades anteriores para revisar o conteúdo.</p>' +
@@ -1834,7 +1933,7 @@ function formLib(l) {
     '<div class="acoes"><button class="btn laranja grande" id="flOk">Salvar liberação</button></div>', true);
   function desenharListas() {
     var m = $('#flM').value;
-    var al = PROF.alunos.filter(function (a) { return a.modulo === m && a.ativo; });
+    var al = PROF.alunos.filter(function (a) { return a.modulo === m && a.ativo && atendeAluno(a.id); });
     $('#flAlunos').innerHTML = al.length ? al.map(function (a) { return '<label><input type="checkbox" value="' + a.id + '"' + (selAlunos.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + esc(a.nome) + '</label>'; }).join('') : '<em>Nenhum aluno ativo neste módulo.</em>';
     $('#flAlunosBox').classList.toggle('oculto', $('#flQuem').value === 'TODOS');
     var ativs = PROF.atividades.filter(function (a) { return a.modulo === m && a.ativa; }).sort(function (a, b) { return a.unidade.localeCompare(b.unidade, 'pt', { numeric: true }) || a.ordem - b.ordem; });
@@ -1934,7 +2033,7 @@ function abaAtiv() {
     (lista.length ? lista.map(function (a) {
       var t = infoTipo(a.tipo);
       return '<div class="card-lista"><div class="ic" style="background:' + t.cor + '">' + t.ic + '</div><div class="tx"><b>' + esc(a.titulo) + (a.ativa ? '' : ' <span class="etiqueta et-vermelho">inativa</span>') + '</b><small>' + esc(a.modulo) + ' · Unit ' + esc(a.unidade) + ' · ' + t.nome + '</small></div>' +
-        '<button class="btn verde peq" data-tst="' + a.id + '">▶ Testar</button><button class="btn claro peq" data-ed="' + a.id + '">Editar</button><button class="btn branco peq" data-ex="' + a.id + '">🗑</button></div>';
+        '<button class="btn verde peq" data-tst="' + a.id + '">▶ Testar</button><button class="btn claro peq" data-ed="' + a.id + '">Editar</button>' + (euProf().admin ? '<button class="btn branco peq" data-ex="' + a.id + '">🗑</button>' : '') + '</div>';
     }).join('') : '<p>Nenhuma atividade encontrada.</p>') + '</div>';
   $('#faM').onchange = function () { FILTRO_ATIV.modulo = this.value; FILTRO_ATIV.unidade = ''; abaAtiv(); };
   $('#faU').onchange = function () { FILTRO_ATIV.unidade = this.value; abaAtiv(); };
@@ -1984,14 +2083,17 @@ function jogarPorCima(a, aoFechar) {
 /* --- alunos --- */
 function abaAlunos() {
   var c = $('#conteudoProf');
-  var lista = PROF.alunos.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome); });
-  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><div class="campo"><label>Buscar</label><input id="alBusca" placeholder="Nome ou usuário"></div><button class="btn laranja" id="alNovo">+ Novo aluno</button></div>' +
-    '<div class="tab-scroll"><table class="tabela" id="alTab"><tr><th>Nome</th><th>Usuário</th><th>Módulo</th><th>E-mails</th><th>Situação</th><th></th></tr>' + lista.map(function (a) {
-      return '<tr data-busca="' + esc((a.nome + ' ' + a.usuario).toLowerCase()) + '"><td><b>' + esc(a.nome) + '</b></td><td>' + esc(a.usuario) + '</td><td>' + esc(a.modulo) + '</td><td style="font-size:13px">' + esc(a.emailAluno || '-') + '<br>' + esc(a.emailResp ? (a.nomeResp ? a.nomeResp + ': ' : 'Resp.: ') + a.emailResp : '') + '</td>' +
+  var eu = euProf(), profs = PROF.professores || [];
+  var lista = PROF.alunos.filter(function (a) { var ids = listaIds(a.professores); return !FILTRO_PROF || (FILTRO_PROF === 'SEM' ? !nomesProfs(a) : ids.indexOf(FILTRO_PROF) >= 0); }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  c.innerHTML = '<div class="caixa"><div class="linha-ferr"><div class="campo"><label>Buscar</label><input id="alBusca" placeholder="Nome ou usuário"></div>' +
+    (eu.ver && profs.length ? '<div class="campo"><label>Professor</label><select id="alProf"><option value="">Todos</option>' + profs.map(function (p) { return '<option value="' + p.id + '"' + (FILTRO_PROF === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '<option value="SEM"' + (FILTRO_PROF === 'SEM' ? ' selected' : '') + '>Sem professor</option></select></div>' : '') + '<button class="btn laranja" id="alNovo">+ Novo aluno</button></div>' +
+    '<div class="tab-scroll"><table class="tabela" id="alTab"><tr><th>Nome</th><th>Usuário</th><th>Módulo</th><th>Professor</th><th>E-mails</th><th>Situação</th><th></th></tr>' + lista.map(function (a) {
+      return '<tr data-busca="' + esc((a.nome + ' ' + a.usuario).toLowerCase()) + '"><td><b>' + esc(a.nome) + '</b></td><td>' + esc(a.usuario) + '</td><td>' + esc(a.modulo) + '</td><td>' + esc(nomesProfs(a) || '-') + '</td><td style="font-size:13px">' + esc(a.emailAluno || '-') + '<br>' + esc(a.emailResp ? (a.nomeResp ? a.nomeResp + ': ' : 'Resp.: ') + a.emailResp : '') + '</td>' +
         '<td>' + (a.ativo ? '<span class="etiqueta et-verde">Ativo</span>' : '<span class="etiqueta et-vermelho">Inativo</span>') + '</td>' +
-        '<td style="white-space:nowrap"><button class="btn claro peq" data-ed="' + a.id + '">Editar</button> <button class="btn branco peq" data-ex="' + a.id + '">🗑</button></td></tr>';
-    }).join('') + '</table></div>' + (lista.length ? '' : '<p>Nenhum aluno cadastrado ainda.</p>') + '</div>';
+        '<td style="white-space:nowrap">' + (atendeAluno(a.id) ? '<button class="btn claro peq" data-ed="' + a.id + '">Editar</button> ' : '') + (eu.admin ? '<button class="btn branco peq" data-ex="' + a.id + '">🗑</button>' : '') + '</td></tr>';
+    }).join('') + '</table></div>' + (lista.length ? '' : '<p>Nenhum aluno encontrado.</p>') + '</div>';
   $('#alBusca').oninput = function () { var q = this.value.toLowerCase(); $$('#alTab tr[data-busca]').forEach(function (tr) { tr.style.display = tr.dataset.busca.indexOf(q) >= 0 ? '' : 'none'; }); };
+  if ($('#alProf')) $('#alProf').onchange = function () { FILTRO_PROF = this.value; abaAlunos(); };
   $('#alNovo').onclick = function () { formAluno(null); };
   $$('[data-ed]').forEach(function (b) { b.onclick = function () { formAluno(PROF.alunos.filter(function (a) { return a.id === b.dataset.ed; })[0]); }; });
   $$('[data-ex]').forEach(function (b) { b.onclick = function () { if (confirm('Excluir este aluno? (Para só bloquear o acesso, edite e desmarque "Ativo".)')) call('prof_excluirAluno', { id: b.dataset.ex }).then(function () { telaProf('alunos'); }).catch(falhou); }; });
@@ -2001,6 +2103,9 @@ function sugerirUsuario(nome) {
   return p.length > 1 ? p[0] + '.' + p[p.length - 1] : (p[0] || '');
 }
 function formAluno(a) {
+  var profs = PROF.professores || [], dele = a ? listaIds(a.professores).filter(nomeProf) : [];
+  function selProf(id, sel) { return '<select id="' + id + '"><option value="">Nenhum</option>' + profs.map(function (p) { return '<option value="' + p.id + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>'; }
+  var campoProf = euProf().admin && profs.length ? '<div class="campo"><label>Professor</label>' + selProf('faP1', dele[0]) + '</div><div class="campo"><label>Segundo professor (se tiver)</label>' + selProf('faP2', dele[1]) + '</div>' : '';
   modal(a ? 'Editar aluno' : 'Novo aluno',
     '<div class="grade2"><div class="campo"><label>Nome completo</label><input id="faN" value="' + esc(a ? a.nome : '') + '"></div>' +
     '<div class="campo"><label>Módulo</label><select id="faMd">' + opcoesModulo(a ? a.modulo : 'Turning Point 1') + '</select></div>' +
@@ -2010,12 +2115,13 @@ function formAluno(a) {
     '<div class="campo"><label>Nome do responsável</label><input id="faNR" value="' + esc(a ? a.nomeResp : '') + '"></div>' +
     '<div class="campo"><label>E-mail do responsável</label><input id="faER" type="email" value="' + esc(a ? a.emailResp : '') + '"></div>' +
     '<div class="campo"><label>WhatsApp do aluno (com DDD)</label><input id="faTA" inputmode="tel" placeholder="31 99999-9999" value="' + esc(a ? a.telAluno || '' : '') + '"></div>' +
-    '<div class="campo"><label>WhatsApp do responsável (com DDD)</label><input id="faTR" inputmode="tel" placeholder="31 99999-9999" value="' + esc(a ? a.telResp || '' : '') + '"></div></div>' +
+    '<div class="campo"><label>WhatsApp do responsável (com DDD)</label><input id="faTR" inputmode="tel" placeholder="31 99999-9999" value="' + esc(a ? a.telResp || '' : '') + '"></div>' + campoProf + '</div>' +
     '<div class="campo"><label><input type="checkbox" id="faAt"' + (!a || a.ativo ? ' checked' : '') + '> Aluno ativo (pode entrar na plataforma)</label></div>' +
     '<div class="acoes"><button class="btn laranja grande" id="faOk">Salvar aluno</button></div>');
   if (!a) $('#faN').oninput = function () { $('#faUs').value = sugerirUsuario(this.value); };
   $('#faOk').onclick = function () {
     var d = { id: a ? a.id : '', nome: $('#faN').value.trim(), modulo: $('#faMd').value, usuario: $('#faUs').value.trim(), senha: $('#faS').value.trim(), emailAluno: $('#faEA').value.trim(), nomeResp: $('#faNR').value.trim(), emailResp: $('#faER').value.trim(), telAluno: $('#faTA').value.trim(), telResp: $('#faTR').value.trim(), ativo: $('#faAt').checked };
+    if ($('#faP1')) d.professores = [$('#faP1').value, $('#faP2').value].filter(String).join(',');
     call('prof_salvarAluno', d).then(function () {
       fecharModal();
       if (d.senha) modal('Aluno salvo ✔', '<p>Passe estes dados para o aluno:</p><div class="ajuda" style="font-size:17px"><b>Usuário:</b> ' + esc(d.usuario.toLowerCase()) + '<br><b>Senha:</b> ' + esc(d.senha) + (PROF.config.URL_SITE ? '<br><b>Site:</b> ' + esc(PROF.config.URL_SITE) : '') + '</div><div class="acoes"><button class="btn laranja" onclick="fecharModal()">OK</button></div>');
@@ -2028,10 +2134,14 @@ function formAluno(a) {
 /* --- e-mails --- */
 function desenharProf() {
   var abas = [['acomp', '📊 Acompanhamento'], ['rel', '📈 Relatórios'], ['lib', '📅 Liberações'], ['ativ', '🧩 Atividades'], ['alunos', '👩‍🎓 Alunos'], ['emails', '✉️ E-mails e WhatsApp'], ['config', '⚙️ Configurações']];
-  $('#app').innerHTML = topo() + '<div class="pagina"><div class="abas">' + abas.map(function (a) { return '<button data-a="' + a[0] + '" class="' + (ABA_PROF === a[0] ? 'ativa' : '') + '">' + a[1] + '</button>'; }).join('') + '</div><div id="conteudoProf"></div></div>';
+  var eu = euProf();
+  if (PROF.professores) abas.splice(5, 0, ['profs', '👩‍🏫 Professores']);
+  if (!eu.admin) abas = abas.filter(function (a) { return ['profs', 'emails', 'config'].indexOf(a[0]) < 0; });
+  if (!abas.some(function (a) { return a[0] === ABA_PROF; })) ABA_PROF = 'acomp';
+  $('#app').innerHTML = topo(eu.id === 'PROF' ? '' : '<button class="btn-topo" onclick="trocarSenhaProf()">Senha</button>') + '<div class="pagina"><div class="abas">' + abas.map(function (a) { return '<button data-a="' + a[0] + '" class="' + (ABA_PROF === a[0] ? 'ativa' : '') + '">' + a[1] + '</button>'; }).join('') + '</div><div id="conteudoProf"></div></div>';
   $$('.abas button').forEach(function (b) { b.onclick = function () { ABA_PROF = b.dataset.a; desenharProf(); }; });
   VOLTAR_FN = ABA_PROF === 'acomp' ? null : function () { ABA_PROF = 'acomp'; desenharProf(); };
-  ({ acomp: abaAcomp, rel: abaRel, lib: abaLib, ativ: abaAtiv, alunos: abaAlunos, emails: abaEmails, config: abaConfig })[ABA_PROF]();
+  ({ acomp: abaAcomp, rel: abaRel, lib: abaLib, ativ: abaAtiv, alunos: abaAlunos, profs: abaProfs, emails: abaEmails, config: abaConfig })[ABA_PROF]();
 }
 var MODELOS_CACHE = null;
 function carregarModelos() {
@@ -2084,7 +2194,7 @@ function abaAcomp() {
         return '<tr><td><input type="checkbox" class="acSel" value="' + a.id + '"></td><td><b>' + esc(a.nome) + '</b><div class="detalhe-itens">' + a.itens.map(function (i) { return '<span>' + (i.feito ? '✅' : '⬜') + ' ' + esc(i.titulo) + (i.feito ? ' (' + i.nota + '%)' : '') + '</span>'; }).join('') + '</div></td>' +
           '<td style="white-space:nowrap"><span class="mini-barra ' + (pct === 100 ? 'ok' : '') + '"><div style="width:' + pct + '%"></div></span>' + a.feitas + '/' + a.total + '</td>' +
           '<td><b>' + (a.media === null ? '-' : a.media + '%') + '</b></td>' +
-          '<td style="white-space:nowrap"><button class="btn claro peq" data-prev="' + a.id + '">✉️ Prévia</button> <button class="btn verde peq" data-wz="' + a.id + '">📱 WhatsApp</button> <button class="btn branco peq" data-ra="' + a.id + '">📊</button></td></tr>';
+          '<td style="white-space:nowrap"><button class="btn claro peq" data-prev="' + a.id + '">✉️ Prévia</button> ' + (atendeAluno(a.id) ? '<button class="btn verde peq" data-wz="' + a.id + '">📱 WhatsApp</button>' : '') + ' <button class="btn branco peq" data-ra="' + a.id + '">📊</button></td></tr>';
       }).join('') + '</table></div>';
       $('#acTab').innerHTML = html;
       if ($('#acTodos')) $('#acTodos').onchange = function () { var v = this.checked; $$('.acSel').forEach(function (x) { x.checked = v; }); };
@@ -2092,8 +2202,8 @@ function abaAcomp() {
         b.onclick = function () {
           call('prof_previaEmail', { liberacao: l.id, aluno: b.dataset.prev, modelo: $('#acMod').value }).then(function (m) {
             modal('Prévia: ' + (NOME_MODELO[$('#acMod').value] || ''), '<p><b>Para:</b> ' + esc(m.para || '(sem e-mail cadastrado)') + '<br><b>Assunto:</b> ' + esc(m.assunto) + '</p><div style="border:2px solid var(--borda);border-radius:12px;padding:10px">' + m.html + '</div>' +
-              '<div class="acoes"><button class="btn laranja" id="pvEnv">Enviar este e-mail agora</button></div>', true);
-            $('#pvEnv').onclick = function () { enviarAgora(l.id, b.dataset.prev, $('#acMod').value); };
+              (atendeAluno(b.dataset.prev) ? '<div class="acoes"><button class="btn laranja" id="pvEnv">Enviar este e-mail agora</button></div>' : ''), true);
+            if ($('#pvEnv')) $('#pvEnv').onclick = function () { enviarAgora(l.id, b.dataset.prev, $('#acMod').value); };
           }).catch(falhou);
         };
       });
