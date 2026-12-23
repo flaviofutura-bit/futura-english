@@ -517,6 +517,65 @@ function similaridade(a, b) {
   return acertos / Math.max(wb.length, wa.length);
 }
 
+/* --- correção da fala: palavra por palavra, na ordem, sem palavras a mais --- */
+var SOM_IGUAL = {};
+['to two too', 'for four', 'there their', 'hi high', 'meet meat', 'see sea', 'know no', 'right write', 'by buy bye', 'son sun', 'here hear', 'wear where', 'our hour', 'one won', 'ate eight', 'week weak', 'red read', 'blue blew', 'new knew', 'pair pear', 'flour flower', 'ok okay', 'mom mum', 'color colour', 'favorite favourite', 'gray grey', 'i eye', 'whose who_is']
+  .forEach(function (g) { var v = g.split(' '); v.forEach(function (w) { SOM_IGUAL[w] = v[0]; }); });
+var NOME_COMUM = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday|january|february|march|april|may|june|july|august|september|october|november|december|brazil|japan|canada|mexico|china|italy|spain|france|portugal|england|germany|argentina|australia|africa|america|usa|english|spanish|french|chinese|japanese|portuguese|italian|brazilian|mexican|canadian|american|german|math|science|history|geography|art|music|christmas|halloween|easter)$/;
+function palavrasFala(t) {
+  t = String(t || '').toLowerCase().replace(/[’‘´`]/g, "'").replace(/\b(\d{3,5})[\s-](\d{4})\b/g, '$1$2')
+    .replace(/\bwon't\b/g, 'will not').replace(/\bcan't\b/g, 'can not').replace(/n't\b/g, ' not').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/'d\b/g, ' would')
+    .replace(/\bits\b/g, "it's").replace(/\blets\b/g, "let's").replace(/\bgonna\b/g, 'going to').replace(/\bwanna\b/g, 'want to').replace(/\bthere's\b/g, 'there is').replace(/\bname's\b/g, 'name is');
+  return normalizar(t).split(' ').filter(String);
+}
+function distLetras(a, b) {
+  var ant = [], i, j;
+  for (j = 0; j <= b.length; j++) ant[j] = j;
+  for (i = 1; i <= a.length; i++) { var at = [i]; for (j = 1; j <= b.length; j++) at[j] = Math.min(ant[j] + 1, at[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); ant = at; }
+  return ant[b.length];
+}
+function mesmaPalavra(dita, certa, nome) {
+  if ((SOM_IGUAL[dita] || dita) === (SOM_IGUAL[certa] || certa)) return true;
+  /* nomes de pessoas: o reconhecedor escreve de vários jeitos (Ana, Anna) */
+  function ini(w) { return w.replace(/^(k|q)/, 'c').replace(/^ph/, 'f').replace(/^h/, '').charAt(0); }
+  return !!nome && ini(dita) === ini(certa) && distLetras(dita, certa) / Math.max(dita.length, certa.length) <= 0.5;
+}
+function avaliarFala(ouvido, alvo) {
+  var vis = String(alvo).split(/\s+/).filter(String), T = [], comeco = true;
+  vis.forEach(function (w, k) {
+    var limpa = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''), nome = !comeco && /^[A-Z][a-z]+$/.test(limpa) && !NOME_COMUM.test(limpa.toLowerCase());
+    palavrasFala(w).forEach(function (x) { T.push({ w: x, k: k, nome: nome, ok: false }); });
+    comeco = /[.!?]["”]?$/.test(w);
+  });
+  var R = palavrasFala(ouvido).filter(function (w) { return !/^(um|uh|uhm|hmm|er|ah)$/.test(w); });
+  /* junta números de telefone e palavras escritas separadas (ice cream / icecream) */
+  var inteira = palavrasFala(alvo).join('') === R.join('');
+  var n = T.length, m = R.length, C = [], i, j, usada = {};
+  for (i = 0; i <= n; i++) { C[i] = []; for (j = 0; j <= m; j++) C[i][j] = 0; }
+  for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) C[i][j] = mesmaPalavra(R[j], T[i].w, T[i].nome) ? C[i + 1][j + 1] + 1 : Math.max(C[i + 1][j], C[i][j + 1]);
+  i = 0; j = 0;
+  while (i < n && j < m) { if (mesmaPalavra(R[j], T[i].w, T[i].nome) && C[i][j] === C[i + 1][j + 1] + 1) { T[i].ok = true; usada[j] = 1; i++; j++; } else if (C[i + 1][j] >= C[i][j + 1]) i++; else j++; }
+  /* repetir a mesma palavra em seguida não conta como erro (bye bye) */
+  T.forEach(function (t, k) { if (!t.ok && k && T[k - 1].ok && T[k - 1].w === t.w) t.ok = true; });
+  var extras = R.filter(function (w, k) { return !usada[k] && !(k && R[k - 1] === w) && !(R[k + 1] === w && usada[k + 1]); });
+  if (inteira) { T.forEach(function (t) { t.ok = true; }); extras = []; }
+  var faltam = T.filter(function (t) { return !t.ok; });
+  /* em frases longas o reconhecedor às vezes engole um artigo: tolera um só */
+  function artigo(w) { return /^(a|an|the)$/.test(w); }
+  if (n >= 6 && faltam.length === 1 && artigo(faltam[0].w) && extras.length <= 1 && extras.every(artigo)) { faltam[0].ok = true; faltam = []; extras = []; }
+  var marcadas = vis.map(function (w, k) { return { w: w, ok: T.every(function (t) { return t.k !== k || t.ok; }) }; });
+  return { ok: n > 0 && m > 0 && !faltam.length && !extras.length, extras: extras, marcadas: marcadas, erros: Math.max(faltam.length, extras.length),
+    nota: n ? Math.round((n - faltam.length) / (n + Math.max(0, extras.length - faltam.length)) * 100) : 0 };
+}
+/* usa o que o reconhecedor entendeu; o 2º palpite só vale se o 1º errou no máximo uma palavra */
+function melhorFala(alts, alvo) {
+  var a = avaliarFala(alts[0], alvo); a.texto = alts[0];
+  if (!a.ok && a.erros <= 1 && alts[1]) { var b = avaliarFala(alts[1], alvo); b.texto = alts[1]; if (b.ok) return b; }
+  return a;
+}
+function htmlMarcadas(r) { return r.marcadas.map(function (m) { return '<span class="' + (m.ok ? 'pal-ok' : 'pal-erro') + '">' + esc(m.w) + '</span>'; }).join(' '); }
+function htmlExtras(r) { return r.extras.length ? '<br>Palavras que não são da frase: <b>' + esc(r.extras.join(', ')) + '</b>' : ''; }
+
 /* ======================= VOZ ======================= */
 var VOZ = null, VOZES_EN = [];
 var VOZ_CFG = { nome: '', vel: 0.85 };
@@ -544,6 +603,7 @@ function textoFala(t) {
     .replace(/\be-mail\b/gi, 'email').replace(/(\d)-(\d)/g, '$1 $2').replace(/\s+/g, ' ').trim();
 }
 function falar(texto, lento, aoTerminar) {
+  if (REC) { aviso('O microfone está gravando. Termine de falar para ouvir o áudio.'); return; }
   if (!window.speechSynthesis) { aviso('Seu navegador não tem voz. Use o Google Chrome.'); return; }
   if (!VOZ) escolherVoz();
   speechSynthesis.cancel();
@@ -1177,7 +1237,31 @@ PLAYERS.ditado = function (L, ctx) {
 
 /* --- falar (reconhecimento de voz) --- */
 var REC = null;
-function pararMic() { try { if (REC) REC.abort(); } catch (e) {} REC = null; }
+var AUDIO_ATUAL = null;
+function pararMic() { var r = REC; REC = null; travarAudio(false); if (r) r.abort(); }
+/* enquanto grava, nenhum botão de áudio funciona: o sistema não pode ouvir a própria voz */
+function travarAudio(sim) { $$('#fModelo,#fLento,#lrModelo,#lrMinha,#dgRep').forEach(function (b) { b.disabled = sim; b.style.opacity = sim ? '.4' : ''; }); }
+function escutar(op) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, r = new SR(), acabou = false, espera = null;
+  var tocando = (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) || (AUDIO_ATUAL && !AUDIO_ATUAL.paused);
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (AUDIO_ATUAL) AUDIO_ATUAL.pause();
+  function fim() { if (acabou) return; acabou = true; clearTimeout(espera); if (REC === eu) { REC = null; travarAudio(false); } op.fim(); }
+  var eu = { abort: function () { fim(); try { r.abort(); } catch (e) {} } };
+  REC = eu; travarAudio(true);
+  r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = op.palpites || 2;
+  r.onresult = function (ev) {
+    if (acabou) return;
+    var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
+    fim(); try { r.abort(); } catch (e) {}
+    op.ouviu(alts);
+  };
+  r.onerror = function (ev) { if (!acabou) op.erro(ev.error); };
+  r.onend = fim;
+  function comecar() { if (acabou) return; try { r.start(); op.comecou(); } catch (e) { op.erro('start'); fim(); } }
+  /* se o modelo estava tocando, espera o som sumir antes de abrir o microfone */
+  if (tocando) { op.esperando(); espera = setTimeout(comecar, 800); } else comecar();
+}
 PLAYERS.falar = function (L, ctx) {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
@@ -1188,8 +1272,8 @@ PLAYERS.falar = function (L, ctx) {
   function mostra() {
     if (i >= L.length) return ctx.fim(acertos / L.length * 100, erros.join('; '));
     ctx.progresso(i, L.length);
-    var p = L[i], frase = p[0], tentativas = 0, melhor = 0;
-    ctx.palco.innerHTML = '<div class="pergunta">' + esc(frase) + '</div>' + (p[1] ? '<div class="traducao">' + esc(p[1]) + '</div>' : '') +
+    var p = L[i], frase = p[0], tentativas = 0;
+    ctx.palco.innerHTML = '<div class="pergunta" id="fFrase">' + esc(frase) + '</div>' + (p[1] ? '<div class="traducao">' + esc(p[1]) + '</div>' : '') +
       '<div class="linha-audio"><button class="btn-lento" id="fModelo">🔊 Ouvir modelo</button><button class="mic" id="fMic">🎤</button><button class="btn-lento" id="fLento">🐢 Devagar</button></div>' +
       '<div class="ouvido" id="fOuv">Toque no microfone e fale a frase.</div><div id="fFb"></div><div class="acoes" id="fAc"><button class="btn branco peq" id="fPular">Pular esta frase</button></div>';
     $('#fModelo').onclick = function () { falar(frase); };
@@ -1204,29 +1288,27 @@ PLAYERS.falar = function (L, ctx) {
     $('#fPular').onclick = function () { $('#fFb').innerHTML = '<div class="feedback nao">Frase pulada.</div>'; terminar(false); };
     $('#fMic').onclick = function () {
       if (REC) { pararMic(); return; }
-      if (window.speechSynthesis) speechSynthesis.cancel();
-      var r = new SR(); REC = r;
-      r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5;
-      var mic = $('#fMic'); mic.classList.add('ouvindo'); $('#fOuv').textContent = 'Ouvindo... pode falar!';
-      r.onresult = function (ev) {
-        var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
-        var sim = Math.max.apply(null, alts.map(function (t) { return similaridade(t, frase); }));
-        melhor = Math.max(melhor, sim); tentativas++;
-        $('#fOuv').innerHTML = 'Entendi: “<b>' + esc(alts[0]) + '</b>”';
-        if (sim >= 0.8) {
+      var mic = $('#fMic');
+      escutar({
+        esperando: function () { $('#fOuv').textContent = 'Espere o áudio parar...'; },
+        comecou: function () { mic.classList.add('ouvindo'); $('#fOuv').textContent = 'Ouvindo... pode falar!'; },
+        fim: function () { mic.classList.remove('ouvindo'); },
+        ouviu: function (alts) {
+        var res = melhorFala(alts, frase); tentativas++;
+        $('#fFrase').innerHTML = htmlMarcadas(res);
+        $('#fOuv').innerHTML = 'Entendi: “<b>' + esc(res.texto) + '</b>”' + htmlExtras(res);
+        if (res.ok) {
           somAcerto(); $('#fFb').innerHTML = '<div class="feedback ok">🎉 Very good! Pronúncia aprovada.</div>'; terminar(true);
         } else if (tentativas >= 3) {
           somErro(); $('#fFb').innerHTML = '<div class="feedback nao">Não foi dessa vez. Ouça o modelo e continue praticando!</div>'; terminar(false);
         } else {
-          somLeve(); $('#fFb').innerHTML = '<div class="feedback nao">Quase! Ouça o modelo e tente de novo (tentativa ' + tentativas + ' de 3).</div>';
+          somLeve(); $('#fFb').innerHTML = '<div class="feedback nao">Ainda não. Fale a frase inteira, só com as palavras dela (tentativa ' + tentativas + ' de 3).</div>';
         }
-      };
-      r.onerror = function (ev) {
-        var m = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'O microfone foi bloqueado. Permita o uso do microfone no navegador.' : ev.error === 'no-speech' ? 'Não ouvi nada. Tente de novo, falando mais perto do microfone.' : 'Não consegui ouvir (' + ev.error + '). Tente de novo.';
+      },
+      erro: function (cod) {
+        var m = cod === 'not-allowed' || cod === 'service-not-allowed' ? 'O microfone foi bloqueado. Permita o uso do microfone no navegador.' : cod === 'no-speech' ? 'Não ouvi nada. Tente de novo, falando mais perto do microfone.' : 'Não consegui ouvir (' + cod + '). Tente de novo.';
         $('#fOuv').textContent = m;
-      };
-      r.onend = function () { mic.classList.remove('ouvindo'); REC = null; };
-      try { r.start(); } catch (e) { $('#fOuv').textContent = 'Não foi possível usar o microfone.'; mic.classList.remove('ouvindo'); REC = null; }
+      } });
     };
   }
   mostra();
@@ -1592,7 +1674,7 @@ PLAYERS.leitura = function (L, ctx) {
       '<div class="ouvido" id="lrOuv">' + (SR ? 'Toque no microfone e leia a frase em voz alta.' : 'Seu navegador não reconhece voz. Use o Google Chrome.') + '</div><div id="lrFb"></div>' +
       '<div class="acoes" id="lrAc"><button class="btn branco peq" id="lrPular">Pular</button></div>';
     $('#lrModelo').onclick = function () { falar(frase); };
-    $('#lrMinha').onclick = function () { if (urlGravacao) new Audio(urlGravacao).play(); };
+    $('#lrMinha').onclick = function () { if (urlGravacao && !REC) { AUDIO_ATUAL = new Audio(urlGravacao); AUDIO_ATUAL.play(); } };
     function proxima(nota) {
       pararMic(); notas.push(nota); if (nota < 70) erros.push(frase);
       $('#lrAc').innerHTML = '<button class="btn laranja" id="lrProx">' + (i + 1 < L.length ? 'Próxima →' : 'Ver resultado') + '</button>';
@@ -1602,31 +1684,34 @@ PLAYERS.leitura = function (L, ctx) {
     if (!SR) { $('#lrMic').disabled = true; return; }
     $('#lrMic').onclick = function () {
       if (REC) { pararMic(); return; }
-      if (window.speechSynthesis) speechSynthesis.cancel();
-      var r = new SR(); REC = r; rec = r;
-      r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
+      var gravando = false;
+      escutar({
+      esperando: function () { $('#lrOuv').textContent = 'Espere o áudio parar...'; },
+      comecou: function () {
+      gravando = true;
       $('#lrMic').classList.add('ouvindo'); $('#lrOuv').textContent = 'Gravando... leia agora!';
       if (grava) {
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+          if (!gravando) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
           pedacos = []; mr = new MediaRecorder(st);
           mr.ondataavailable = function (e) { pedacos.push(e.data); };
           mr.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); urlGravacao = URL.createObjectURL(new Blob(pedacos)); var b = $('#lrMinha'); if (b) b.classList.remove('oculto'); };
           mr.start();
         }).catch(function () { grava = false; });
       }
-      r.onresult = function (ev) {
-        var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
-        var res = alts.map(function (t) { return compararLeitura(t, frase); }).sort(function (a, b) { return b.nota - a.nota; })[0];
+      },
+      ouviu: function (alts) {
+        var res = melhorFala(alts, frase);
         tent++; melhor = Math.max(melhor, res.nota);
-        $('#lrTxt').innerHTML = res.marcadas.map(function (m) { return '<span class="' + (m.ok ? 'pal-ok' : 'pal-erro') + '">' + esc(m.w) + '</span>'; }).join(' ');
-        $('#lrOuv').innerHTML = 'Entendi: “<b>' + esc(alts[0]) + '</b>” · <b>' + res.nota + '%</b>';
-        if (res.nota >= 80) { somAcerto(); $('#lrFb').innerHTML = '<div class="feedback ok">🎉 Excellent reading! As palavras em verde foram lidas certinho.</div>'; proxima(melhor); }
+        $('#lrTxt').innerHTML = htmlMarcadas(res);
+        $('#lrOuv').innerHTML = 'Entendi: “<b>' + esc(res.texto) + '</b>” · <b>' + res.nota + '%</b>' + htmlExtras(res);
+        if (res.ok) { somAcerto(); $('#lrFb').innerHTML = '<div class="feedback ok">🎉 Excellent reading! Você leu a frase inteira certinho.</div>'; proxima(melhor); }
         else if (tent >= 3) { somErro(); $('#lrFb').innerHTML = '<div class="feedback nao">Boa tentativa! Ouça o modelo e treine as palavras em vermelho.</div>'; proxima(melhor); }
-        else { somLeve(); $('#lrFb').innerHTML = '<div class="feedback nao">Quase! As palavras em vermelho precisam de atenção. Tente de novo (' + tent + ' de 3).</div>'; }
-      };
-      r.onerror = function (ev) { $('#lrOuv').textContent = ev.error === 'not-allowed' ? 'O microfone foi bloqueado. Permita o uso do microfone.' : ev.error === 'no-speech' ? 'Não ouvi nada. Tente de novo mais perto do microfone.' : 'Não consegui ouvir. Tente de novo.'; };
-      r.onend = function () { var m = $('#lrMic'); if (m) m.classList.remove('ouvindo'); REC = null; if (mr && mr.state === 'recording') mr.stop(); };
-      try { r.start(); } catch (e) { REC = null; }
+        else { somLeve(); $('#lrFb').innerHTML = '<div class="feedback nao">Ainda não. Leia a frase inteira, só com as palavras dela. Tente de novo (' + tent + ' de 3).</div>'; }
+      },
+      erro: function (cod) { $('#lrOuv').textContent = cod === 'not-allowed' ? 'O microfone foi bloqueado. Permita o uso do microfone.' : cod === 'no-speech' ? 'Não ouvi nada. Tente de novo mais perto do microfone.' : 'Não consegui ouvir. Tente de novo.'; },
+      fim: function () { gravando = false; var m = $('#lrMic'); if (m) m.classList.remove('ouvindo'); if (mr && mr.state === 'recording') mr.stop(); }
+      });
     };
   }
   mostra();
@@ -1666,7 +1751,9 @@ function combinaPergunta(resp, pergunta) {
   var q = normalizar((String(pergunta).match(/[^.!?]+\?/g) || [pergunta]).pop()), pal = normalizar(resp).split(' ').filter(String);
   if (/\b(your|you) .*\bname\b|what is your name/.test(q) && !/(friend|mother|father|brother|sister|teacher|dog|cat|pet)/.test(q)) return parecidoNome(resp.replace(/^\s*(hello|hi|hey)\b[\s,!]*/i, '').replace(/^\s*(my name is|my name's|i am|i'm|it is|it's)\s+/i, ''));
   if (/\bcolors?\b/.test(q)) return temVocab(pal, 'cor');
-  if (/^(and )?how (are you|is it going|do you feel|are things)|how are you/.test(q)) return temVocab(pal, 'estado');
+  if (/^(and )?how (are you|is it going|do you feel|are things)|how are you/.test(q)) return temVocab(pal, 'estado') && pal.every(function (w) {
+    return temVocab([w], 'estado') || PODE_ANTES.test(w) || PODE_DEPOIS.test(w) || /^(am|is|are|little|bit|feel|feeling|just|quite|all|right|been|long|day|work|class|was|were|lot|much)$/.test(w);
+  });
   if (/how (old|many|much)|phone number|what number|what time/.test(q)) return pal.some(function (w) { return NUM_PAL.test(w); }) || /\b(noon|midnight|no|none|any)\b/.test(pal.join(' '));
   if (/where .*\bfrom\b/.test(q)) return /\bfrom \w/.test(pal.join(' ')) || parecidoNome(resp);
   if (/what day/.test(q)) return temVocab(pal, 'dia');
@@ -1695,6 +1782,10 @@ function respostaLivre(resp, pergunta, dica) {
   return Object.keys(iguais).length >= (ex ? 2 : 1);
 }
 var PEDE_COMPLEMENTO = /(^|\s)(is|am|are|was|were|from|a|an|the|to|my|like|likes|love|have|has|want|at|in|on|with|and|play|live|work)$/;
+/* o que pode vir antes da resposta, e depois de uma resposta já completa ("I'm fine", "Bye") */
+var PODE_ANTES = /^(hi|hello|hey|well|oh|zero|yes|yeah|no|ok|okay|and|so|thanks|thank|you|sure|please|good|morning|afternoon|evening|ross|teacher|nice|to|meet|too|i|think|my|friend)$/;
+var COMPLETA = /(^|\s)(fine|good|great|goodbye|bye|ok|okay|thanks|thank you|meet you|see you|sure|yes|no|please)$/;
+var PODE_DEPOIS = /^(thank|thanks|and|but|i|you|he|she|it|we|they|there|this|that|what|how|because|too|very|today|teacher|my|see|later|tomorrow|soon|bye|goodbye|with|at|in|on|to|for|sir|miss|please|morning|afternoon|evening|night|not|do|does|have|had|idea|job|so|really|of|course|next|again|nice|the|a)$/;
 function confereDialogo(resp, padroes, pergunta, dica) {
   var r = normalizar(resp), livre = false;
   if (!r) return null;
@@ -1707,9 +1798,12 @@ function confereDialogo(resp, padroes, pergunta, dica) {
       if (/^[^*]+\*$/.test(p)) cap = (' ' + r + ' ').split(' ' + antes + ' ').slice(1).join(' ' + antes + ' ').trim();
       if (/\*$/.test(p) && PEDE_COMPLEMENTO.test(antes) && !cap) continue; /* "my name is" sem o nome */
       if (/\*$/.test(p) && /(^|\s)(name is|i am)$/.test(antes) && /\bname\b/i.test(pergunta || '') && !parecidoNome(cap.split(' ').slice(0, 2).join(' '))) continue;
+      if (r.slice(0, m.index).split(' ').filter(String).some(function (w) { return !PODE_ANTES.test(w); })) continue; /* palavras soltas antes da resposta */
+      if (/^[^*]+\*$/.test(p) && COMPLETA.test(antes) && cap && !PODE_DEPOIS.test(cap.split(' ')[0]) && !(cap.split(' ').length <= 2 && parecidoNome(cap))) continue;
+      if (p.indexOf('*') < 0 && r.slice(m.index + m[0].length).trim() && !PODE_DEPOIS.test(r.slice(m.index + m[0].length).trim().split(' ')[0])) continue;
       return { ok: true, cap: cap };
     }
-    if (p.indexOf('*') < 0 && similaridade(resp, p) >= 0.75) return { ok: true, cap: '' };
+    if (p.indexOf('*') < 0 && avaliarFala(resp, p).ok) return { ok: true, cap: '' };
   }
   if (livre && respostaLivre(resp, pergunta || '', dica || '')) return { ok: true, cap: resp.trim() };
   return { ok: false };
@@ -1757,17 +1851,16 @@ PLAYERS.dialogo = function (L, ctx) {
     $('#dgIn').onkeydown = function (e) { if (e.key === 'Enter') $('#dgEnv').click(); };
     if (SR) $('#dgMic').onclick = function () {
       if (REC) { pararMic(); return; }
-      if (window.speechSynthesis) speechSynthesis.cancel();
-      var r = new SR(); REC = r; r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
-      $('#dgMic').classList.add('ouvindo'); $('#dgOuv').textContent = 'Ouvindo...';
-      r.onresult = function (ev) {
-        var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
+      escutar({
+      esperando: function () { $('#dgOuv').textContent = 'Espere o áudio parar...'; },
+      comecou: function () { $('#dgMic').classList.add('ouvindo'); $('#dgOuv').textContent = 'Ouvindo...'; },
+      ouviu: function (alts) {
         var boa = alts.filter(function (t) { var x = confereDialogo(t, padroes, fala, dica); return x && x.ok; })[0];
         responder(boa || alts[0]);
-      };
-      r.onerror = function (ev) { var o = $('#dgOuv'); if (o) o.textContent = ev.error === 'not-allowed' ? 'Microfone bloqueado. Você pode digitar a resposta.' : 'Não ouvi. Tente de novo ou digite.'; };
-      r.onend = function () { var m = $('#dgMic'); if (m) m.classList.remove('ouvindo'); REC = null; };
-      try { r.start(); } catch (e) { REC = null; }
+      },
+      erro: function (cod) { var o = $('#dgOuv'); if (o) o.textContent = cod === 'not-allowed' ? 'Microfone bloqueado. Você pode digitar a resposta.' : 'Não ouvi. Tente de novo ou digite.'; },
+      fim: function () { var m = $('#dgMic'); if (m) m.classList.remove('ouvindo'); }
+      });
     };
   }
   turno();
