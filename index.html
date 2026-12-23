@@ -440,7 +440,7 @@ function normalizar(t) {
   t = String(t || '').toLowerCase().replace(/[’‘´`]/g, "'").replace(/[“”]/g, '"');
   t = t.replace(/[.,!?;:"()\-]/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.split(' ').map(function (w) { return CONTR[w] || w; }).join(' ').replace(/'/g, '');
-  return t.split(' ').map(palavraNumero).join(' ').replace(/\boh\b/g, 'zero').replace(/\bmr\b/g, 'mister').replace(/\bmrs\b/g, 'misses').replace(/\bms\b/g, 'miss');
+  return t.split(' ').map(palavraNumero).join(' ').replace(/\boh\b/g, 'zero').replace(/\bgood bye\b/g, 'goodbye').replace(/\bmr\b/g, 'mister').replace(/\bmrs\b/g, 'misses').replace(/\bms\b/g, 'miss');
 }
 function confere(resposta, esperadas) {
   var r = normalizar(resposta);
@@ -1066,7 +1066,7 @@ PLAYERS.falar = function (L, ctx) {
         var sim = Math.max.apply(null, alts.map(function (t) { return similaridade(t, frase); }));
         melhor = Math.max(melhor, sim); tentativas++;
         $('#fOuv').innerHTML = 'Entendi: “<b>' + esc(alts[0]) + '</b>”';
-        if (sim >= 0.7) {
+        if (sim >= 0.8) {
           somAcerto(); $('#fFb').innerHTML = '<div class="feedback ok">🎉 Very good! Pronúncia aprovada.</div>'; terminar(true);
         } else if (tentativas >= 3) {
           somErro(); $('#fFb').innerHTML = '<div class="feedback nao">Não foi dessa vez. Ouça o modelo e continue praticando!</div>'; terminar(false);
@@ -1491,16 +1491,80 @@ function padraoRegex(p) {
   var partes = n.split('*').map(function (x) { return x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
   return new RegExp('(?:^|\\s)' + partes.join('\\s*(.*?)\\s*') + '(?:\\s|$)');
 }
-function confereDialogo(resp, padroes) {
-  var r = normalizar(resp);
+/* Vocabulário usado para julgar respostas livres (curinga * sozinho) */
+var VOCAB = {
+  cor: 'red blue green yellow orange purple pink black white brown gray grey gold silver beige violet navy turquoise lilac',
+  comida: 'pizza rice beans meat chicken fish pasta spaghetti lasagna burger hamburger cheeseburger hotdog sandwich salad soup bread cheese egg eggs cake chocolate candy cookie cookies fruit apple banana grape grapes strawberry strawberries mango pineapple watermelon potato potatoes fries barbecue steak sushi popcorn icecream cream water juice milk coffee tea soda coke lemonade',
+  animal: 'dog dogs cat cats bird birds fish horse horses cow cows pig pigs duck ducks chicken rabbit rabbits lion lions tiger tigers elephant elephants monkey monkeys bear bears snake snakes turtle turtles hamster hamsters dolphin dolphins shark sharks panda pandas wolf giraffe zebra',
+  esporte: 'soccer football basketball volleyball tennis swimming running baseball handball judo karate boxing skateboarding skating surfing cycling gymnastics golf hockey futsal',
+  dia: 'monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays weekend weekends today tomorrow',
+  mes: 'january february march april may june july august september october november december',
+  materia: 'english math mathematics science history geography art arts portuguese music biology chemistry physics',
+  estado: 'fine good great well ok okay bad tired happy sad sick hungry thirsty sleepy excited nervous bored so-so wonderful terrible awesome busy pretty better amazing excellent',
+  tchau: 'bye goodbye see later tomorrow soon care',
+  sim: 'yes yeah yep sure no nope not course maybe okay ok absolutely definitely sometimes never always'
+};
+var NUM_PAL = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|first|second|third|\w+th|\d+)$/;
+var PAL_VAZIAS = ' a an the to of in on at and or it is am are '; /* palavras que não provam que a resposta tem a ver com a pergunta */
+function temVocab(pal, lista) { var v = ' ' + VOCAB[lista] + ' '; return pal.some(function (w) { return v.indexOf(' ' + w + ' ') >= 0; }); }
+function parecidoNome(t) {
+  var pal = normalizar(t).split(' ').filter(String);
+  if (!pal.length || pal.length > 4) return false;
+  if (temVocab(pal, 'cor') || temVocab(pal, 'comida') || temVocab(pal, 'animal') || temVocab(pal, 'esporte') || temVocab(pal, 'estado') || temVocab(pal, 'sim')) return false;
+  return !pal.some(function (w) { return NUM_PAL.test(w) || / (i|am|is|are|do|does|did|you|he|she|it|we|they|the|a|an|from|my|your|what|where|who|how|like|have|have|want|go|to|in|on|at|name|hello|hi) /.test(' ' + w + ' '); });
+}
+function exemploDica(dica) { return /:/.test(dica || '') ? dica.split(':').slice(1).join(':').trim() : (dica || ''); }
+/* a pergunta pede um tipo de resposta conhecido? devolve true/false; null = não sei julgar só pelo tipo */
+function combinaPergunta(resp, pergunta) {
+  var q = normalizar((String(pergunta).match(/[^.!?]+\?/g) || [pergunta]).pop()), pal = normalizar(resp).split(' ').filter(String);
+  if (/\b(your|you) .*\bname\b|what is your name/.test(q) && !/(friend|mother|father|brother|sister|teacher|dog|cat|pet)/.test(q)) return parecidoNome(resp.replace(/^\s*(hello|hi|hey)\b[\s,!]*/i, '').replace(/^\s*(my name is|my name's|i am|i'm|it is|it's)\s+/i, ''));
+  if (/\bcolors?\b/.test(q)) return temVocab(pal, 'cor');
+  if (/^(and )?how (are you|is it going|do you feel|are things)|how are you/.test(q)) return temVocab(pal, 'estado');
+  if (/how (old|many|much)|phone number|what number|what time/.test(q)) return pal.some(function (w) { return NUM_PAL.test(w); }) || /\b(noon|midnight|no|none|any)\b/.test(pal.join(' '));
+  if (/where .*\bfrom\b/.test(q)) return /\bfrom \w/.test(pal.join(' ')) || parecidoNome(resp);
+  if (/what day/.test(q)) return temVocab(pal, 'dia');
+  if (/what month|when is your birthday/.test(q)) return temVocab(pal, 'mes');
+  if (/favorite (food|fruit|drink|snack|dish)/.test(q)) return temVocab(pal, 'comida') || null;
+  if (/favorite (animal|pet)/.test(q)) return temVocab(pal, 'animal') || null;
+  if (/favorite sport/.test(q)) return temVocab(pal, 'esporte') || null;
+  if (/favorite (school )?(subject|class)/.test(q)) return temVocab(pal, 'materia') || null;
+  if (/^(and |so |ok |okay |well )*(do|does|did|are|is|am|was|were|can|could|will|would|have|has|should) /.test(q)) return temVocab(pal, 'sim') || null;
+  return null;
+}
+function respostaLivre(resp, pergunta, dica) {
+  var pal = normalizar(resp).split(' ').filter(String), ex = exemploDica(dica).replace(/\.\.\.|…/g, ' ');
+  if (!pal.length) return false;
+  if (ex && !/\.\.\.|…/.test(dica) && similaridade(resp, ex) >= 0.8) return true;
+  var c = combinaPergunta(resp, pergunta);
+  if (c !== null) return c;
+  if (!/\?/.test(pergunta) && /\b(bye|goodbye|see you|good night)\b/i.test(pergunta + ' ' + ex)) return temVocab(pal, 'tchau');
+  if (normalizar(pergunta).indexOf(pal.join(' ')) >= 0) return false; /* só repetiu a pergunta */
+  /* sem tipo conhecido: precisa ser uma frase e usar palavras do modelo ou da pergunta */
+  if (pal.length < 3) return false;
+  var troca = { you: 'i', your: 'my', are: 'am', yours: 'mine' };
+  var base = normalizar(ex).split(' ').concat(normalizar(pergunta).split(' ').map(function (w) { return troca[w] || w; }));
+  var iguais = {};
+  pal.forEach(function (w) { if (PAL_VAZIAS.indexOf(' ' + w + ' ') < 0 && base.indexOf(w) >= 0) iguais[w] = 1; });
+  return Object.keys(iguais).length >= (ex ? 2 : 1);
+}
+var PEDE_COMPLEMENTO = /(^|\s)(is|am|are|was|were|from|a|an|the|to|my|like|likes|love|have|has|want|at|in|on|with|and|play|live|work)$/;
+function confereDialogo(resp, padroes, pergunta, dica) {
+  var r = normalizar(resp), livre = false;
   if (!r) return null;
   for (var k = 0; k < padroes.length; k++) {
     var p = padroes[k].trim(); if (!p) continue;
-    if (p === '*') return { ok: true, cap: resp.trim() };
+    if (/^[*\s]+$/.test(p)) { livre = true; continue; }
     var m = r.match(padraoRegex(p));
-    if (m) return { ok: true, cap: (m[1] || '').trim() };
+    if (m) {
+      var cap = (m[1] || '').trim(), antes = normalizar(p.split('*')[0]);
+      if (/^[^*]+\*$/.test(p)) cap = (' ' + r + ' ').split(' ' + antes + ' ').slice(1).join(' ' + antes + ' ').trim();
+      if (/\*$/.test(p) && PEDE_COMPLEMENTO.test(antes) && !cap) continue; /* "my name is" sem o nome */
+      if (/\*$/.test(p) && /(^|\s)(name is|i am)$/.test(antes) && /\bname\b/i.test(pergunta || '') && !parecidoNome(cap.split(' ').slice(0, 2).join(' '))) continue;
+      return { ok: true, cap: cap };
+    }
     if (p.indexOf('*') < 0 && similaridade(resp, p) >= 0.75) return { ok: true, cap: '' };
   }
+  if (livre && respostaLivre(resp, pergunta || '', dica || '')) return { ok: true, cap: resp.trim() };
   return { ok: false };
 }
 PLAYERS.dialogo = function (L, ctx) {
@@ -1528,7 +1592,7 @@ PLAYERS.dialogo = function (L, ctx) {
     $('#dgDica').onclick = function () { $('#dgOuv').innerHTML = '💡 ' + esc(dica || 'Responda com uma frase curta em inglês.'); };
     function responder(txt) {
       if (!txt || !txt.trim()) return;
-      var r = confereDialogo(txt, padroes);
+      var r = confereDialogo(txt, padroes, fala, dica);
       if (r && r.ok) {
         bolha('eu', txt, 'certa'); somAcerto(); acertos++; if (r.cap) cap = r.cap.split(' ').slice(0, 3).join(' ');
         $('#dgCtl').innerHTML = ''; i++; setTimeout(turno, 900);
@@ -1539,7 +1603,7 @@ PLAYERS.dialogo = function (L, ctx) {
           var ex = dica && /:/.test(dica) ? dica.split(':').slice(1).join(':').trim() : padroes[0].replace(/\*/g, '...');
           bolha('sis', 'You could say: ' + ex, 'exemplo'); falar('You could say: ' + ex.replace(/\.\.\./g, ''));
           $('#dgCtl').innerHTML = ''; i++; setTimeout(turno, 3200);
-        } else { somLeve(); bolha('sis', "Sorry, can you say that again?"); falar("Sorry, can you say that again?"); }
+        } else { somLeve(); bolha('sis', "Sorry, can you say that again?"); falar("Sorry, can you say that again?"); if (dica) $('#dgOuv').innerHTML = '💡 ' + esc(dica); }
       }
     }
     $('#dgEnv').onclick = function () { responder($('#dgIn').value); $('#dgIn').value = ''; };
@@ -1551,7 +1615,7 @@ PLAYERS.dialogo = function (L, ctx) {
       $('#dgMic').classList.add('ouvindo'); $('#dgOuv').textContent = 'Ouvindo...';
       r.onresult = function (ev) {
         var alts = []; for (var k = 0; k < ev.results[0].length; k++) alts.push(ev.results[0][k].transcript);
-        var boa = alts.filter(function (t) { var x = confereDialogo(t, padroes); return x && x.ok; })[0];
+        var boa = alts.filter(function (t) { var x = confereDialogo(t, padroes, fala, dica); return x && x.ok; })[0];
         responder(boa || alts[0]);
       };
       r.onerror = function (ev) { var o = $('#dgOuv'); if (o) o.textContent = ev.error === 'not-allowed' ? 'Microfone bloqueado. Você pode digitar a resposta.' : 'Não ouvi. Tente de novo ou digite.'; };
@@ -1709,7 +1773,7 @@ var AJUDA_TIPOS = {
   relampago: 'Igual à múltipla escolha, mas com 10 segundos por pergunta. Marque a certa com <code>*</code>.<pre>She ___ from Japan. | *is | am | are</pre>',
   compreensao: 'Na 1ª linha, <code>TEXTO:</code> e o texto que o sistema vai ler. Nas outras, as perguntas no formato de múltipla escolha.<pre>TEXTO: Hi! My name is Carlos. I am from Mexico.\nWhere is Carlos from? | *Mexico | Spain | Brazil</pre>',
   leitura: 'Uma frase por linha para o aluno ler em voz alta (o sistema grava e corrige palavra por palavra). Depois do <code>|</code>, a tradução (opcional).<pre>My name is Emily. | Meu nome é Emily.</pre>',
-  dialogo: 'Uma fala do sistema por linha, depois as respostas aceitas (separe com <code>/</code>; use <code>*</code> para “qualquer coisa”) e a dica. Use <code>{resp}</code> para repetir o que o aluno disse (ex.: o nome).<pre>What\'s your name? | my name is * / i\'m * | Diga: My name is...\nNice to meet you, {resp}! | </pre>'
+  dialogo: 'Uma fala do sistema por linha, depois as respostas aceitas (separe com <code>/</code>; use <code>*</code> no lugar da parte que muda, como o nome; um <code>*</code> sozinho aceita resposta livre, mas o sistema confere se ela combina com a pergunta) e a dica. Use <code>{resp}</code> para repetir o que o aluno disse (ex.: o nome).<pre>What\'s your name? | my name is * / i\'m * | Diga: My name is...\nNice to meet you, {resp}! | </pre>'
 };
 function abaAtiv() {
   var c = $('#conteudoProf');
